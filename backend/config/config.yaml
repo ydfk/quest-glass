@@ -1,0 +1,18 @@
+app:
+  port: "25610"
+  env: "development"
+  serve_static: true
+jwt:
+  secret: "change-this-jwt-secret-in-production"
+  expiration: 604800 # token 有效期 7 天（秒）
+database:
+  driver: "sqlite"
+  path: "data/questglass.sqlite"
+  dsn: ""
+admin:
+  # 留空时，首次启动若数据库无管理员将自动创建默认管理员账号 admin / Admin@123456
+  username: ""
+  password: ""
+site:
+  title: "QuestGlass · 琉璃路书"
+  allow_registration: true

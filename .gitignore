@@ -1,0 +1,24 @@
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 后端运行数据与编译产物
+backend/data/
+backend/log/
+backend/tmp/
+backend/main
+backend/main.exe
+backend/questglass
+backend/questglass.exe
+backend/config/*.local.yaml
+backend/internal/webdist/dist/*
+!backend/internal/webdist/dist/.gitkeep
+!backend/internal/webdist/dist/index.html
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+frontend/.env.*.local

@@ -1,0 +1,11 @@
+jwt:
+  secret: "replace-with-your-jwt-secret"
+admin:
+  username: "admin"
+  password: "replace-with-strong-password"
+database:
+  driver: "sqlite"
+  path: "data/questglass.sqlite"
+  # 切换 PostgreSQL 示例：
+  # driver: "postgres"
+  # dsn: "host=127.0.0.1 user=postgres password=replace-me dbname=questglass port=5432 sslmode=disable"

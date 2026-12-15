@@ -1,0 +1,4464 @@
+{
+  "game": {
+    "slug": "gta6",
+    "title": "侠盗猎车手 6（GTA VI）",
+    "subtitle": "雷奥奈达游玩手册",
+    "description": "收录序幕至终章主支线任务、易错过节点防漏提醒、55 项白金奖杯、限时彩蛋与 100% 完成度计数。",
+    "platforms": "PS5 / Xbox Series X|S",
+    "coverUrl": "",
+    "status": "published",
+    "sortOrder": 20,
+    "themeConfig": {
+      "primaryColor": "#ff9eb5",
+      "secondaryColor": "#8de4d2",
+      "bgColor": "#151121",
+      "panelColor": "#201a30",
+      "raisedColor": "#2a223d",
+      "borderColor": "#47395c",
+      "heroGradient": "linear-gradient(108deg, #281b39 12%, #402641 60%, #633b54 100%)",
+      "motif": "vice-sunset",
+      "glowA": "rgba(245, 121, 159, 0.25)",
+      "glowB": "rgba(141, 228, 210, 0.16)",
+      "badgeSvg": "",
+      "interactiveMapUrl": "https://www.gamersky.com/tools/map/gta6/"
+    },
+    "modulesConfig": {
+      "route": true,
+      "tasks": true,
+      "collections": true,
+      "trophies": true,
+      "eggs": true,
+      "gear": false,
+      "guides": true
+    },
+    "stateAxes": [],
+    "ruleMeta": {
+      "engine": "standard",
+      "legacyFormat": "gta6",
+      "defaultProgress": {
+        "currentChapter": "prologue",
+        "passedChapters": [],
+        "checkedTasks": {},
+        "checkedCollectibles": {},
+        "checkedTrophies": {},
+        "checkedEggs": {},
+        "manualCounts": {},
+        "preferences": {
+          "visibleCategories": [
+            "reading",
+            "meditation",
+            "cards",
+            "scanning",
+            "exploration",
+            "activities"
+          ],
+          "showHiddenTrophies": false
+        }
+      },
+      "trophyGroups": {
+        "platinum": "白金与完成度",
+        "story": "剧情",
+        "side": "角色支线",
+        "exploration": "探索与收集",
+        "activities": "活动与挑战",
+        "action": "行动与彩蛋",
+        "economy": "载具与资产"
+      },
+      "eggStatusLabels": {
+        "limited": "会错过",
+        "revisit": "通关后可做",
+        "unknown": "截止未证实"
+      }
+    }
+  },
+  "chapters": [
+    {
+      "key": "prologue",
+      "title": "序幕",
+      "subtitle": "首次进入故事模式",
+      "summary": "开场会逐步介绍对话和任务目标。可以在设置里开启字幕和说话者名称。",
+      "kind": "main",
+      "sideAfterKey": "",
+      "sideReq": "",
+      "defer": false,
+      "unlockNextOn": "",
+      "mapAreaKey": "",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252542.shtml",
+      "areaKeys": [],
+      "checkpoint": null,
+      "sortOrder": 0
+    },
+    {
+      "key": "c1",
+      "title": "第 1 章",
+      "subtitle": "雷奥奈达礁岛群",
+      "summary": "在兰托礁岛开始自由活动。推进章节前，优先检查杰森家里的读物、限时活动和任务内的收藏。",
+      "kind": "main",
+      "sideAfterKey": "",
+      "sideReq": "",
+      "defer": false,
+      "unlockNextOn": "",
+      "mapAreaKey": "keys",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252542.shtml",
+      "areaKeys": [
+        "keys"
+      ],
+      "checkpoint": {
+        "title": "游客陷阱",
+        "detail": "接下马蒂亚的差事前，单独留一个手动档。先检查家中读物、雪莉的委托、露西娅的冥想邀请，以及卡尔的酒吧支线。首章结束时，家庭储蓄与随身现金的处理有区别，可先查看第 1 章易遗漏指南。",
+        "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml"
+      },
+      "sortOrder": 1
+    },
+    {
+      "key": "c2",
+      "title": "第 2 章",
+      "subtitle": "盖尔霍恩港",
+      "summary": "在盖尔霍恩港整备。离开汽车旅馆前，先检查旅馆读物和想做的本地可选任务。",
+      "kind": "main",
+      "sideAfterKey": "",
+      "sideReq": "",
+      "defer": false,
+      "unlockNextOn": "",
+      "mapAreaKey": "gellhorn",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252542_2.shtml",
+      "areaKeys": [
+        "gellhorn"
+      ],
+      "checkpoint": {
+        "title": "退房",
+        "detail": "推进「退房」前另存一档，先翻看旅馆摆放的两本读物。想做摩西的委托或旅馆传单相关支线，可以就近完成，有些之后仍可回访。",
+        "sourceUrl": "https://www.gamersky.com/handbook/202611/2251922.shtml"
+      },
+      "sortOrder": 2
+    },
+    {
+      "key": "c3",
+      "title": "第 3 章",
+      "subtitle": "罪恶城",
+      "summary": "进入罪恶城后，可并行处理多个任务。出现限时标识的可选任务，优先决定是否要做。",
+      "kind": "main",
+      "sideAfterKey": "",
+      "sideReq": "",
+      "defer": false,
+      "unlockNextOn": "",
+      "mapAreaKey": "vice",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252542_3.shtml",
+      "areaKeys": [
+        "vice"
+      ],
+      "checkpoint": {
+        "title": "犯罪集团",
+        "detail": "推进章末任务前，回海湾公寓读完浴缸旁和电视前的两本读物。地图上出现限时标记的邀约也可先处理。",
+        "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/"
+      },
+      "sortOrder": 3
+    },
+    {
+      "key": "c4",
+      "title": "第 4 章",
+      "subtitle": "罪恶城与周边",
+      "summary": "继续处理罪恶城的委托。遇到章末确认提示时，先核对本章想完成的可选内容。",
+      "kind": "main",
+      "sideAfterKey": "",
+      "sideReq": "",
+      "defer": false,
+      "unlockNextOn": "",
+      "mapAreaKey": "vice",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252542_4.shtml",
+      "areaKeys": [
+        "vice"
+      ],
+      "checkpoint": {
+        "title": "撞南墙",
+        "detail": "游民星空将「撞南墙」列为第 4 章的不可返回点。启动前可留一个手动档，再检查地图上的限时委托。",
+        "sourceUrl": "https://www.gamersky.com/handbook/202611/2252542_4.shtml"
+      },
+      "sortOrder": 4
+    },
+    {
+      "key": "c5",
+      "title": "第 5 章",
+      "subtitle": "故事终章",
+      "summary": "终章路线包含选择。选择前单独存档，想查看结局条件时再点开对应攻略。",
+      "kind": "main",
+      "sideAfterKey": "",
+      "sideReq": "",
+      "defer": false,
+      "unlockNextOn": "",
+      "mapAreaKey": "",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252542_5.shtml",
+      "areaKeys": [],
+      "checkpoint": {
+        "title": "未竟之事",
+        "detail": "游戏提示处理未尽事宜时，可先留存档，再决定是否接受亚伯的提议。任务与选择细节请按需打开。",
+        "sourceUrl": "https://www.gamersky.com/handbook/202611/2252542_5.shtml"
+      },
+      "sortOrder": 5
+    }
+  ],
+  "areas": [
+    {
+      "key": "keys",
+      "title": "雷奥奈达礁岛群",
+      "englishTitle": "Leonida Keys",
+      "summary": "先检查兰托礁岛、杰森的住处和首章任务内的机会。",
+      "firstChapterKey": "",
+      "age": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "revealReq": "",
+      "sortOrder": 0
+    },
+    {
+      "key": "gellhorn",
+      "title": "盖尔霍恩港",
+      "englishTitle": "Port Gellhorn",
+      "summary": "核对星光汽车旅馆附近的收集，退房前留意两本读物。",
+      "firstChapterKey": "",
+      "age": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "revealReq": "",
+      "sortOrder": 1
+    },
+    {
+      "key": "vice",
+      "title": "罪恶城",
+      "englishTitle": "Vice City",
+      "summary": "从市区和海滩查看可回访的读物位置。",
+      "firstChapterKey": "",
+      "age": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "revealReq": "",
+      "sortOrder": 2
+    },
+    {
+      "key": "grassrivers",
+      "title": "格拉斯里弗斯",
+      "englishTitle": "Grassrivers",
+      "summary": "在互动地图中定位沼泽区域的探索点。",
+      "firstChapterKey": "",
+      "age": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "revealReq": "",
+      "sortOrder": 3
+    },
+    {
+      "key": "ambrosia",
+      "title": "安布罗西亚",
+      "englishTitle": "Ambrosia",
+      "summary": "在互动地图中筛选这一带的活动与收集。",
+      "firstChapterKey": "",
+      "age": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "revealReq": "",
+      "sortOrder": 4
+    },
+    {
+      "key": "kalaga",
+      "title": "卡拉加山与周边",
+      "englishTitle": "Mount Kalaga",
+      "summary": "对照山地、河流附近的探索点。",
+      "firstChapterKey": "",
+      "age": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "revealReq": "",
+      "sortOrder": 5
+    },
+    {
+      "key": "leonard",
+      "title": "伦纳德郡",
+      "englishTitle": "Leonard County",
+      "summary": "查看贝尔维尔和衰沙镇附近的记录。",
+      "firstChapterKey": "",
+      "age": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "revealReq": "",
+      "sortOrder": 6
+    },
+    {
+      "key": "kelly",
+      "title": "凯利郡内陆",
+      "englishTitle": "Kelly County",
+      "summary": "查看鹿皮沼泽、峡谷与河岸的探索点。",
+      "firstChapterKey": "",
+      "age": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "revealReq": "",
+      "sortOrder": 7
+    }
+  ],
+  "capabilities": [],
+  "categories": [
+    {
+      "key": "reading",
+      "title": "读物与换书点",
+      "mode": "point_check",
+      "targetCount": 0,
+      "maxCount": 0,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 0
+    },
+    {
+      "key": "meditation",
+      "title": "冥想地点",
+      "mode": "point_check",
+      "targetCount": 0,
+      "maxCount": 0,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "",
+      "linkedTrophyKey": "trophy-28",
+      "sortOrder": 1
+    },
+    {
+      "key": "cards",
+      "title": "收藏卡",
+      "mode": "point_check",
+      "targetCount": 0,
+      "maxCount": 0,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "",
+      "linkedTrophyKey": "",
+      "sortOrder": 2
+    },
+    {
+      "key": "scanning",
+      "title": "扫描与图鉴",
+      "mode": "point_check",
+      "targetCount": 0,
+      "maxCount": 0,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "",
+      "linkedTrophyKey": "",
+      "sortOrder": 3
+    },
+    {
+      "key": "exploration",
+      "title": "探索收集",
+      "mode": "point_check",
+      "targetCount": 0,
+      "maxCount": 0,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "",
+      "linkedTrophyKey": "trophy-46",
+      "sortOrder": 4
+    },
+    {
+      "key": "activities",
+      "title": "活动与挑战",
+      "mode": "point_check",
+      "targetCount": 0,
+      "maxCount": 0,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "",
+      "linkedTrophyKey": "",
+      "sortOrder": 5
+    },
+    {
+      "key": "apparel",
+      "title": "服装与配饰",
+      "mode": "point_check",
+      "targetCount": 0,
+      "maxCount": 0,
+      "defaultVisible": false,
+      "relevant": false,
+      "parentCategoryKey": "",
+      "linkedTrophyKey": "",
+      "sortOrder": 6
+    },
+    {
+      "key": "weapon",
+      "title": "武器变体",
+      "mode": "point_check",
+      "targetCount": 0,
+      "maxCount": 0,
+      "defaultVisible": false,
+      "relevant": false,
+      "parentCategoryKey": "",
+      "linkedTrophyKey": "",
+      "sortOrder": 7
+    },
+    {
+      "key": "item",
+      "title": "其他道具",
+      "mode": "point_check",
+      "targetCount": 0,
+      "maxCount": 0,
+      "defaultVisible": false,
+      "relevant": false,
+      "parentCategoryKey": "",
+      "linkedTrophyKey": "",
+      "sortOrder": 8
+    },
+    {
+      "key": "goal:card-sets",
+      "title": "收藏卡完整套组",
+      "mode": "manual_counter",
+      "targetCount": 15,
+      "maxCount": 18,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "cards",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 9
+    },
+    {
+      "key": "goal:books",
+      "title": "杂志、书籍、漫画与换书点",
+      "mode": "manual_counter",
+      "targetCount": 30,
+      "maxCount": 34,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "reading",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 10
+    },
+    {
+      "key": "goal:meditations",
+      "title": "冥想次数",
+      "mode": "manual_counter",
+      "targetCount": 15,
+      "maxCount": 18,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "meditation",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 11
+    },
+    {
+      "key": "goal:location-scans",
+      "title": "地点扫描",
+      "mode": "manual_counter",
+      "targetCount": 100,
+      "maxCount": 108,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "scanning",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 12
+    },
+    {
+      "key": "goal:vehicle-scans",
+      "title": "基础型号载具扫描",
+      "mode": "manual_counter",
+      "targetCount": 200,
+      "maxCount": 277,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "scanning",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 13
+    },
+    {
+      "key": "goal:animal-scans",
+      "title": "研究动物",
+      "mode": "manual_counter",
+      "targetCount": 100,
+      "maxCount": 255,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "scanning",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 14
+    },
+    {
+      "key": "goal:flamingos",
+      "title": "火烈鸟摆件",
+      "mode": "manual_counter",
+      "targetCount": 100,
+      "maxCount": 125,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "exploration",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 15
+    },
+    {
+      "key": "goal:underwater",
+      "title": "水下发现",
+      "mode": "manual_counter",
+      "targetCount": 33,
+      "maxCount": 33,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "exploration",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 16
+    },
+    {
+      "key": "goal:playlists",
+      "title": "独特歌单",
+      "mode": "manual_counter",
+      "targetCount": 2,
+      "maxCount": 2,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "exploration",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 17
+    },
+    {
+      "key": "goal:kenton",
+      "title": "肯顿的潜水寻宝套组",
+      "mode": "manual_counter",
+      "targetCount": 5,
+      "maxCount": 7,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "exploration",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 18
+    },
+    {
+      "key": "goal:races",
+      "title": "赢下不同赛事",
+      "mode": "manual_counter",
+      "targetCount": 30,
+      "maxCount": 40,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "activities",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 19
+    },
+    {
+      "key": "goal:basketball",
+      "title": "不同篮筐进球",
+      "mode": "manual_counter",
+      "targetCount": 90,
+      "maxCount": 100,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "activities",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 20
+    },
+    {
+      "key": "goal:stunts",
+      "title": "特技点",
+      "mode": "manual_counter",
+      "targetCount": 300,
+      "maxCount": 397,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "activities",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 21
+    },
+    {
+      "key": "goal:challenges",
+      "title": "挑战",
+      "mode": "manual_counter",
+      "targetCount": 70,
+      "maxCount": 80,
+      "defaultVisible": true,
+      "relevant": true,
+      "parentCategoryKey": "activities",
+      "linkedTrophyKey": "trophy-14",
+      "sortOrder": 22
+    }
+  ],
+  "collectibles": [
+    {
+      "key": "p-ashes",
+      "categoryKey": "reading",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "荣光余烬",
+      "englishTitle": "Ashes of Glory",
+      "typeLabel": "读物",
+      "hint": "杰森家卧室的床边桌上。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 0
+    },
+    {
+      "key": "p-lethal-design",
+      "categoryKey": "reading",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "致命设计",
+      "englishTitle": "Lethal By Design",
+      "typeLabel": "读物",
+      "hint": "杰森家客厅桌上。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 1
+    },
+    {
+      "key": "p-orca",
+      "categoryKey": "reading",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "虎鲸：截然不同的动物",
+      "englishTitle": "Orca A Whole Different Animal",
+      "typeLabel": "读物",
+      "hint": "杰森家客厅靠东窗的桌子上。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 2
+    },
+    {
+      "key": "p-off-hook",
+      "categoryKey": "reading",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "脱钩",
+      "englishTitle": "Off the Hook",
+      "typeLabel": "读物",
+      "hint": "杰森家楼下的工具棚内。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 3
+    },
+    {
+      "key": "p-body-copy",
+      "categoryKey": "reading",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "身体文案",
+      "englishTitle": "Body Copy",
+      "typeLabel": "读物",
+      "hint": "杰森家后露台，健身器材附近。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 4
+    },
+    {
+      "key": "p-rx-men",
+      "categoryKey": "reading",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "处方男士",
+      "englishTitle": "RX Men",
+      "typeLabel": "读物",
+      "hint": "兰托礁岛全天便利店（247）的杂志架。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 5
+    },
+    {
+      "key": "p-masiso",
+      "categoryKey": "item",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "马西索雪茄",
+      "englishTitle": "",
+      "typeLabel": "道具",
+      "hint": "「管道活」修好水槽后，捡起曼迪丢在屋外的雪茄。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "sortOrder": 6
+    },
+    {
+      "key": "p-thomas-necklace",
+      "categoryKey": "apparel",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "托马斯项链",
+      "englishTitle": "",
+      "typeLabel": "配饰",
+      "hint": "「风水」后去兰托礁岛西南的塞壬宝箱珠宝店，定制款需 475 美元。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "sortOrder": 7
+    },
+    {
+      "key": "p-lucia-yacht-glasses",
+      "categoryKey": "apparel",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "露西娅的太阳镜",
+      "englishTitle": "",
+      "typeLabel": "配饰",
+      "hint": "「自在一日」期间，到游艇中层，和通往下层楼梯旁的情侣交谈。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "sortOrder": 8
+    },
+    {
+      "key": "p-donnie-glasses",
+      "categoryKey": "apparel",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "唐尼的飞行员太阳镜",
+      "englishTitle": "",
+      "typeLabel": "配饰",
+      "hint": "「消失的老唐」期间检查拖车浴室架子，拿到后去衣柜领取。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "sortOrder": 9
+    },
+    {
+      "key": "p-donnie-revolver",
+      "categoryKey": "weapon",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "唐尼的 .38 左轮手枪",
+      "englishTitle": "",
+      "typeLabel": "武器变体",
+      "hint": "「消失的老唐」期间检查唐尼汽车的后备箱。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "sortOrder": 10
+    },
+    {
+      "key": "p-andi-jacket",
+      "categoryKey": "apparel",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "安迪夹克",
+      "englishTitle": "",
+      "typeLabel": "服饰",
+      "hint": "「甜蜜的家」里致电安迪接应，在未被发现的情况下抵达她的车。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "sortOrder": 11
+    },
+    {
+      "key": "p-rusty-shirt",
+      "categoryKey": "apparel",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "锈锚短袖衫",
+      "englishTitle": "",
+      "typeLabel": "服饰",
+      "hint": "在「铃铛敲起来！」里送卡尔回家，再到锈锚购买。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "sortOrder": 12
+    },
+    {
+      "key": "p-rusty-hat",
+      "categoryKey": "apparel",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "锈锚帽子",
+      "englishTitle": "",
+      "typeLabel": "服饰",
+      "hint": "完成「铃铛敲起来！」时帮卡尔，再到锈锚购买。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "sortOrder": 13
+    },
+    {
+      "key": "p-starlet-help",
+      "categoryKey": "reading",
+      "areaKey": "gellhorn",
+      "chapterKey": "c2",
+      "title": "帮我也帮你",
+      "englishTitle": "Help Me Help You Help Me",
+      "typeLabel": "读物",
+      "hint": "「退房」前在星光汽车旅馆接待处的桌上阅读。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 14
+    },
+    {
+      "key": "p-starlet-wizard",
+      "categoryKey": "reading",
+      "areaKey": "gellhorn",
+      "chapterKey": "c2",
+      "title": "王巫师",
+      "englishTitle": "Wizard Wang",
+      "typeLabel": "读物",
+      "hint": "「退房」前在星光汽车旅馆餐厅的桌上阅读。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 15
+    },
+    {
+      "key": "p-star-wild",
+      "categoryKey": "reading",
+      "areaKey": "gellhorn",
+      "chapterKey": "c2",
+      "title": "激情深空",
+      "englishTitle": "Dicked Down Deep in Space",
+      "typeLabel": "读物",
+      "hint": "盖尔霍恩港车站车库西北，失落景园（Lost Vista）目标区的拖车内。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 16
+    },
+    {
+      "key": "p-johnsons-01",
+      "categoryKey": "reading",
+      "areaKey": "gellhorn",
+      "chapterKey": "c2",
+      "title": "约翰逊一家（第 1 期）",
+      "englishTitle": "The Johnsons",
+      "typeLabel": "读物",
+      "hint": "星光汽车旅馆东北方向的阿尔法加油站（Alpha Gas）内。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 17
+    },
+    {
+      "key": "p-bowling-watch",
+      "categoryKey": "exploration",
+      "areaKey": "gellhorn",
+      "chapterKey": "c2",
+      "title": "王牌保龄球馆手表",
+      "englishTitle": "",
+      "typeLabel": "奖杯收集",
+      "hint": "在球馆东南办公室查看金色物品标识。属于「去打保龄吧」的三件物品之一。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 18
+    },
+    {
+      "key": "p-bowling-gun",
+      "categoryKey": "exploration",
+      "areaKey": "gellhorn",
+      "chapterKey": "c2",
+      "title": "王牌保龄球馆霰弹枪变体",
+      "englishTitle": "",
+      "typeLabel": "奖杯收集",
+      "hint": "在球馆东北角的桌上查看金色物品标识。属于「去打保龄吧」的三件物品之一。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 19
+    },
+    {
+      "key": "p-bowling-safe",
+      "categoryKey": "exploration",
+      "areaKey": "gellhorn",
+      "chapterKey": "c2",
+      "title": "王牌保龄球馆保险箱",
+      "englishTitle": "",
+      "typeLabel": "奖杯收集",
+      "hint": "检查球馆东北走廊的办公室。属于「去打保龄吧」的三件物品之一。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 20
+    },
+    {
+      "key": "p-bayside-passion",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "c3",
+      "title": "公元前的激情",
+      "englishTitle": "Passion B.C.",
+      "typeLabel": "读物",
+      "hint": "第 3 章海湾公寓浴缸旁。在章末任务前阅读。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 21
+    },
+    {
+      "key": "p-bayside-bush",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "c3",
+      "title": "灌木丛里的两个混蛋",
+      "englishTitle": "Two Pricks in the Bush",
+      "typeLabel": "读物",
+      "hint": "第 3 章海湾公寓电视前的桌上。在章末任务前阅读。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 22
+    },
+    {
+      "key": "p-ratface-01",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "c3",
+      "title": "鼠脸（第 1 期）",
+      "englishTitle": "Ratface",
+      "typeLabel": "读物",
+      "hint": "拉佩尔（La Perle）的赛罗便利店（Xero Food Mart）杂志架。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 23
+    },
+    {
+      "key": "p-special-friends-01",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "c3",
+      "title": "特别好友队（第 1 期）",
+      "englishTitle": "Special Friends Force",
+      "typeLabel": "读物",
+      "hint": "拉佩尔（La Perle）的赛罗便利店杂志架。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 24
+    },
+    {
+      "key": "p-bombazo",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "c3",
+      "title": "爆炸新闻！第 2342 期",
+      "englishTitle": "¡BOMBAZO!",
+      "typeLabel": "读物",
+      "hint": "华盛顿海滩的罗恩便捷商店（Ron Stop’n’Snack）杂志架。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 25
+    },
+    {
+      "key": "p-high-rollerz",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "c3",
+      "title": "豪赌客（第 37 期）",
+      "englishTitle": "High Rollerz",
+      "typeLabel": "读物",
+      "hint": "穿城一带（Crosstown）的红桃杰克俱乐部，二楼录音室西侧走廊。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 26
+    },
+    {
+      "key": "p-remote-strike",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "c4",
+      "title": "远程打击",
+      "englishTitle": "Remote Strike",
+      "typeLabel": "读物",
+      "hint": "从第 4 章起用露西娅前往华盛顿海滩的阿贾克斯健身房，查看创伤室（Trauma Room）区域。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 27
+    },
+    {
+      "key": "p-foiled",
+      "categoryKey": "reading",
+      "areaKey": "leonard",
+      "chapterKey": "",
+      "title": "挫败",
+      "englishTitle": "Foiled",
+      "typeLabel": "读物",
+      "hint": "贝尔维尔北排房屋，安迪家西边一座车库的床上。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 28
+    },
+    {
+      "key": "p-cowboy-prayer",
+      "categoryKey": "reading",
+      "areaKey": "kalaga",
+      "chapterKey": "",
+      "title": "牛仔祈祷早逝",
+      "englishTitle": "The Cowboy’s Prayer is to Die Young",
+      "typeLabel": "读物",
+      "hint": "莫罗（Moraeu）西卡拉加墨西哥卷饼店正北，无标记建筑主房内的桌上。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 29
+    },
+    {
+      "key": "p-penthouse-reading",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "c5",
+      "title": "灯光、摄像、平权行动",
+      "englishTitle": "Lights, Camera, Affirmative Action",
+      "typeLabel": "读物",
+      "hint": "第 5 章到特奎斯塔静居的佩加西公寓顶层，检查桌面。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/",
+      "sortOrder": 30
+    },
+    {
+      "key": "p-swap-watson",
+      "categoryKey": "reading",
+      "areaKey": "keys",
+      "chapterKey": "",
+      "title": "巫师的毁灭：夜半巨响",
+      "englishTitle": "The Wizard’s Ruin: Loud Clap of the Night",
+      "typeLabel": "换书点",
+      "hint": "玛丽安娜郡沃森湾的共享书箱。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-book-swap-locations/",
+      "sortOrder": 31
+    },
+    {
+      "key": "p-swap-lento",
+      "categoryKey": "reading",
+      "areaKey": "keys",
+      "chapterKey": "c1",
+      "title": "杀手舞会",
+      "englishTitle": "Killer Prom",
+      "typeLabel": "换书点",
+      "hint": "玛丽安娜郡兰托礁岛的共享书箱。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-book-swap-locations/",
+      "sortOrder": 32
+    },
+    {
+      "key": "p-swap-southside",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "",
+      "title": "腿地人：真正的苏格兰人",
+      "englishTitle": "Thighlander: A Tale of True Scotsmen",
+      "typeLabel": "换书点",
+      "hint": "罪戴尔郡南区（Southside）的共享书箱。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-book-swap-locations/",
+      "sortOrder": 33
+    },
+    {
+      "key": "p-swap-vespucci",
+      "categoryKey": "reading",
+      "areaKey": "vice",
+      "chapterKey": "",
+      "title": "晚安，俏脸蛋",
+      "englishTitle": "Goodnight, Dollface, Goodnight",
+      "typeLabel": "换书点",
+      "hint": "韦斯普奇岛的共享书箱。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-book-swap-locations/",
+      "sortOrder": 34
+    },
+    {
+      "key": "p-swap-waning",
+      "categoryKey": "reading",
+      "areaKey": "leonard",
+      "chapterKey": "",
+      "title": "荒野汽油迷",
+      "englishTitle": "Outback Gas Junkie",
+      "typeLabel": "换书点",
+      "hint": "伦纳德郡衰沙镇（Waning Sands）的共享书箱。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-book-swap-locations/",
+      "sortOrder": 35
+    },
+    {
+      "key": "p-swap-ambrosia",
+      "categoryKey": "reading",
+      "areaKey": "ambrosia",
+      "chapterKey": "",
+      "title": "人类对抗太空",
+      "englishTitle": "Humanity vs Space",
+      "typeLabel": "换书点",
+      "hint": "安布罗西亚的共享书箱。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-book-swap-locations/",
+      "sortOrder": 36
+    },
+    {
+      "key": "p-swap-capri",
+      "categoryKey": "reading",
+      "areaKey": "keys",
+      "chapterKey": "",
+      "title": "恶地复仇：亡命骑行",
+      "englishTitle": "Badlands Revenge: Ride Like Hell",
+      "typeLabel": "换书点",
+      "hint": "玛丽安娜郡卡普里岛的共享书箱。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-book-swap-locations/",
+      "sortOrder": 37
+    },
+    {
+      "key": "p-med-sand",
+      "categoryKey": "meditation",
+      "areaKey": "keys",
+      "chapterKey": "",
+      "title": "平沙冥想",
+      "englishTitle": "Smooth Sand Meditation",
+      "typeLabel": "冥想",
+      "hint": "卡普里岛西岸外的小沙洲。普通冥想点可让两名角色分别完成。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/",
+      "sortOrder": 38
+    },
+    {
+      "key": "p-med-swamp",
+      "categoryKey": "meditation",
+      "areaKey": "kelly",
+      "chapterKey": "",
+      "title": "沼泽冥想",
+      "englishTitle": "Swamp Meditation",
+      "typeLabel": "冥想",
+      "hint": "鹿皮沼泽中央，瞭望塔旁的木码头。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/",
+      "sortOrder": 39
+    },
+    {
+      "key": "p-med-stone",
+      "categoryKey": "meditation",
+      "areaKey": "kelly",
+      "chapterKey": "",
+      "title": "磨石冥想",
+      "englishTitle": "Worn Stone Meditation",
+      "typeLabel": "冥想",
+      "hint": "月花营地的翡翠河岸边。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/",
+      "sortOrder": 40
+    },
+    {
+      "key": "p-med-red-rocks",
+      "categoryKey": "meditation",
+      "areaKey": "kelly",
+      "chapterKey": "",
+      "title": "红岩冥想",
+      "englishTitle": "Red Rocks Meditation",
+      "typeLabel": "冥想",
+      "hint": "曼尼菲斯特峡谷附近，铁路与公路相交处。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/",
+      "sortOrder": 41
+    },
+    {
+      "key": "p-med-water-wheel",
+      "categoryKey": "meditation",
+      "areaKey": "kalaga",
+      "chapterKey": "",
+      "title": "水车冥想",
+      "englishTitle": "Water Wheel Meditation",
+      "typeLabel": "冥想",
+      "hint": "莫罗南部的河边，废弃造纸厂老水车附近。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/",
+      "sortOrder": 42
+    },
+    {
+      "key": "p-med-cliff",
+      "categoryKey": "meditation",
+      "areaKey": "kalaga",
+      "chapterKey": "",
+      "title": "悬崖冥想",
+      "englishTitle": "Jutting Cliff Meditation",
+      "typeLabel": "冥想",
+      "hint": "卡拉加山国家公园，俯瞰矿场的塔楼附近。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/",
+      "sortOrder": 43
+    },
+    {
+      "key": "p-med-waterfall",
+      "categoryKey": "meditation",
+      "areaKey": "kalaga",
+      "chapterKey": "",
+      "title": "瀑布冥想",
+      "englishTitle": "Waterfall Meditation",
+      "typeLabel": "冥想",
+      "hint": "塔拉洛科西北，向东流的河流瀑布上方。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/",
+      "sortOrder": 44
+    },
+    {
+      "key": "p-med-seaside",
+      "categoryKey": "meditation",
+      "areaKey": "leonard",
+      "chapterKey": "",
+      "title": "海滨冥想",
+      "englishTitle": "Seaside Meditation",
+      "typeLabel": "冥想",
+      "hint": "衰沙镇东边海滩的岩石凸地。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/",
+      "sortOrder": 45
+    },
+    {
+      "key": "p-med-summit",
+      "categoryKey": "meditation",
+      "areaKey": "kalaga",
+      "chapterKey": "",
+      "title": "登顶冥想",
+      "englishTitle": "Ascent Mountain",
+      "typeLabel": "冥想",
+      "hint": "完成其他户外冥想后留意新的紫色标记，地点在卡拉加山顶的石圈。",
+      "age": "",
+      "period": "",
+      "req": "",
+      "childReq": "",
+      "adultReq": "",
+      "abilityKey": "",
+      "isMissable": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/",
+      "sortOrder": 46
+    }
+  ],
+  "tasks": [
+    {
+      "key": "m001",
+      "chapterKey": "prologue",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "序幕",
+      "introduction": "从露西娅的视角开始，熟悉对话和基本操作。",
+      "hint": "跟随监狱里的任务提示，对话可参考画面右下角的互动选项。",
+      "sourceUrl": "https://www.gamersky.com/tools/guide-map/roadbooks/55",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 0
+    },
+    {
+      "key": "m002",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "垂钓",
+      "introduction": "跟卡尔出海，处理一趟水上的差事。",
+      "hint": "开船时留意水上的任务目标，靠近营地后用望远镜找唐尼。离开营地前检查地图上的可选目标。",
+      "sourceUrl": "https://www.gamersky.com/tools/guide-map/roadbooks/55",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-2"
+        ]
+      },
+      "sortOrder": 1
+    },
+    {
+      "key": "m003",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "整装待发",
+      "introduction": "到本地军火店补齐杰森的装备。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 2
+    },
+    {
+      "key": "m004",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "避人耳目",
+      "introduction": "和卡尔到哈姆雷特的扣车场办事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 3
+    },
+    {
+      "key": "m005",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "作坊费用",
+      "introduction": "替布莱恩走一趟礼品店，收取租金。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 4
+    },
+    {
+      "key": "m006",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "管道活",
+      "introduction": "上门找租户曼迪，顺手处理屋里的水管问题。",
+      "hint": "出门前留意曼迪扔在屋外的东西。雪莉的委托可在做完这项任务回家后留意。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "交任务前捡雪茄",
+          "detail": "修好水槽后，查看曼迪丢在屋外的雪茄。",
+          "points": [
+            "p-masiso"
+          ],
+          "category": "item"
+        }
+      },
+      "sortOrder": 5
+    },
+    {
+      "key": "m007",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "小剐蹭而已",
+      "introduction": "把杰森的车开到海岸汽车护理店检修。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 6
+    },
+    {
+      "key": "s1-01",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "拿到雪莉的朗姆酒",
+      "introduction": "去酒行替邻居雪莉买瓶朗姆酒。",
+      "hint": "完成「管道活」后回家，先和雪莉说话。把她要的朗姆酒取来再交给她。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "isMissable": true,
+      "rulePayload": {},
+      "sortOrder": 7
+    },
+    {
+      "key": "s1-02",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "偷走代步车",
+      "introduction": "接下雪莉的新点子，处理她看中的代步车。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": true,
+      "rulePayload": {},
+      "sortOrder": 8
+    },
+    {
+      "key": "m008",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "嘿，阿诺德！",
+      "introduction": "和卡尔一起去找迟迟没回话的阿诺德。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 9
+    },
+    {
+      "key": "m009",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "岛屿之梦",
+      "introduction": "帮肯顿带一次沉船潜水，试试水下寻宝。",
+      "hint": "这是肯顿的早期潜水任务。完成后留意他的电话与地图上的肯顿标记（KR）。",
+      "sourceUrl": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-23"
+        ]
+      },
+      "sortOrder": 10
+    },
+    {
+      "key": "m010",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "风水",
+      "introduction": "和卡尔一起重新布置住处。",
+      "hint": "完成布置后，查看给露西娅准备礼物和拿衣服的可选项目。想收集托马斯项链就在这时处理。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "留意托马斯项链",
+          "detail": "本任务完成后会出现买项链的可选目标。在接露西娅回家前办理。",
+          "points": [
+            "p-thomas-necklace"
+          ],
+          "category": "apparel",
+          "cueOnly": true
+        },
+        "relatedTrophyKeys": [
+          "trophy-20"
+        ]
+      },
+      "sortOrder": 11
+    },
+    {
+      "key": "s1-03",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "选购杂货",
+      "introduction": "去店里买日用杂货，再把东西带回家。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 12
+    },
+    {
+      "key": "s1-04",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "买花",
+      "introduction": "订一束鲜花，布置露西娅回家的住处。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 13
+    },
+    {
+      "key": "s1-05",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "给露西娅买条项链",
+      "introduction": "到塞壬宝箱珠宝店替露西娅挑礼物。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 14
+    },
+    {
+      "key": "s1-06",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "剪个头发",
+      "introduction": "到理发店整理头发或胡须。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 15
+    },
+    {
+      "key": "s1-07",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "拿露西娅的衣服",
+      "introduction": "去海牛之息酒吧找安迪取衣服。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 16
+    },
+    {
+      "key": "s1-08",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "钓一条更大的鱼",
+      "introduction": "接受卡尔的钓鱼挑战，试着钓到符合要求的鱼。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-20"
+        ]
+      },
+      "sortOrder": 17
+    },
+    {
+      "key": "m011",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "回家",
+      "introduction": "出门去接露西娅，送她回住处。",
+      "hint": "接露西娅前检查杰森家中的可选修缮，以及「风水」以后想做的准备事项。",
+      "sourceUrl": "https://www.gamersky.com/tools/guide-map/roadbooks/55",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "接人前核对准备事项",
+          "detail": "想收藏托马斯项链时，先去珠宝店办完定制，再开始接露西娅的任务。",
+          "points": [
+            "p-thomas-necklace"
+          ],
+          "category": "apparel"
+        }
+      },
+      "sortOrder": 18
+    },
+    {
+      "key": "m012",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "给唐尼擦屁股",
+      "introduction": "去哈姆雷特附近找唐尼托你处理的包裹。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 19
+    },
+    {
+      "key": "m013",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "元交",
+      "introduction": "到全福银行与露西娅会合，了解账户功能。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 20
+    },
+    {
+      "key": "m014",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "如梦方醒",
+      "introduction": "到码头找布莱恩，和露西娅一起接个差事。",
+      "hint": "回家留宿后留意露西娅的冥想邀请。触发时间可能随其他任务和作息改变。",
+      "sourceUrl": "https://www.gamersky.com/tools/guide-map/roadbooks/55",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "接下来留意冥想邀请",
+          "detail": "清晨回家或起床时留意露西娅。首章教学可以在阳台体验，后续另有补学。",
+          "cueOnly": true
+        }
+      },
+      "sortOrder": 21
+    },
+    {
+      "key": "s1-09",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "与露西娅一起冥想",
+      "introduction": "应露西娅的邀请，在家体验一次双人冥想。",
+      "hint": "和露西娅住在一起后，清晨回家或起床时多留意对话。受邀后去阳台一起冥想。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2250003.shtml",
+      "isMissable": true,
+      "rulePayload": {},
+      "sortOrder": 22
+    },
+    {
+      "key": "s1-10",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "找到丢失货物",
+      "introduction": "沿着信号在沼泽寻找丢失的几个包裹。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": true,
+      "rulePayload": {},
+      "sortOrder": 23
+    },
+    {
+      "key": "m015",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "把现金存进元交",
+      "introduction": "到取款机给元交账户存一笔现金。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 24
+    },
+    {
+      "key": "m016",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "为将来存钱",
+      "introduction": "为家庭储蓄补款，达到下一档目标。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 25
+    },
+    {
+      "key": "m017",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "自在一日",
+      "introduction": "接受卡特和马蒂亚的邀约，从锈锚开始出游。",
+      "hint": "游艇中层的交谈可解锁一件配饰。具体站位可以在本章探索与收集里查看。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "下船前拿太阳镜",
+          "detail": "在游艇中层和靠近下层楼梯的情侣交谈。",
+          "points": [
+            "p-lucia-yacht-glasses"
+          ],
+          "category": "apparel"
+        }
+      },
+      "sortOrder": 26
+    },
+    {
+      "key": "s1-11",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "收工",
+      "introduction": "按露西娅约好的时间去接她下班。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 27
+    },
+    {
+      "key": "m018",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "朗朗晴空",
+      "introduction": "和唐尼到南风一带替布莱恩办事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 28
+    },
+    {
+      "key": "m019",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "组建新生活",
+      "introduction": "和露西娅一起打理新住处。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 29
+    },
+    {
+      "key": "s1-12",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "铃铛敲起来！",
+      "introduction": "应卡尔的邀约去锈锚聚一聚。",
+      "hint": "「沼泽困境」开始后留意卡尔的短信。愿意做支线时先去锈锚，在离开时可选择送他回家。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "isMissable": true,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "选送卡尔回家",
+          "detail": "想解锁锈锚服饰时，在酒吧支线里选择送卡尔回家，再回锈锚购买。",
+          "points": [
+            "p-rusty-shirt",
+            "p-rusty-hat"
+          ],
+          "category": "apparel"
+        }
+      },
+      "sortOrder": 30
+    },
+    {
+      "key": "m020",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "沼泽困境",
+      "introduction": "先去码头见布莱恩，再往沼泽方向走。",
+      "hint": "开车去布莱恩码头途中，留意卡尔发来的短信。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "留意卡尔的限时短信",
+          "detail": "开车去布莱恩码头途中检查短信。想做「铃铛敲起来！」可先去锈锚。",
+          "points": [
+            "s1-12"
+          ]
+        }
+      },
+      "sortOrder": 31
+    },
+    {
+      "key": "m021",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "消失的老唐",
+      "introduction": "到兰托礁岛查看唐尼的拖车。",
+      "hint": "离开唐尼拖车前，检查浴室和他的车。两处各有一件容易遗漏的物品。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "离开拖车前搜索",
+          "detail": "浴室架上有太阳镜，唐尼汽车的后备箱有左轮手枪。启用相应类别后可在本章收集中勾选。",
+          "points": [
+            "p-donnie-glasses",
+            "p-donnie-revolver"
+          ]
+        }
+      },
+      "sortOrder": 32
+    },
+    {
+      "key": "s1-13",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "side",
+      "title": "唐尼的丢失货物",
+      "introduction": "到海盗礁岛附近帮布莱恩找回落水的货物。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 33
+    },
+    {
+      "key": "m022",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "渔过天晴",
+      "introduction": "和露西娅约卡尔出来散心。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 34
+    },
+    {
+      "key": "m023",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "游客陷阱",
+      "introduction": "接下马蒂亚的差事，去游客中心一带。",
+      "hint": "本章转场点。先处理兰托礁岛的限时项目并另存手动档。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "第 1 章转场前检查",
+          "detail": "接马蒂亚的差事前，先把杰森家 5 本读物读完，并单独留一份游戏手动存档。转场后这处房子无法按原路线返回。",
+          "points": [
+            "p-ashes",
+            "p-lethal-design",
+            "p-orca",
+            "p-off-hook",
+            "p-body-copy"
+          ],
+          "chapterEnd": true
+        }
+      },
+      "sortOrder": 35
+    },
+    {
+      "key": "m024",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "甜蜜的家",
+      "introduction": "回杰森住处整理随身物品。",
+      "hint": "如果想拿安迪夹克，先打开本章收集栏里的对应提示。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "离开前争取拿到夹克",
+          "detail": "致电安迪来接应，并在未被发现的情况下到她的车旁。",
+          "points": [
+            "p-andi-jacket"
+          ],
+          "category": "apparel"
+        }
+      },
+      "sortOrder": 36
+    },
+    {
+      "key": "m025",
+      "chapterKey": "c1",
+      "areaKey": "keys",
+      "taskType": "story",
+      "title": "出院时间",
+      "introduction": "露西娅跑一趟罪恶城医院。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 37
+    },
+    {
+      "key": "m026",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "包中何物？",
+      "introduction": "在盖尔霍恩港的住处检查手头的包。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-3"
+        ]
+      },
+      "sortOrder": 38
+    },
+    {
+      "key": "m027",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "追击救护车",
+      "introduction": "在附近找到那辆救护车并处理掉。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 39
+    },
+    {
+      "key": "m028",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "客串护士",
+      "introduction": "按时回旅馆看看杰森的情况。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 40
+    },
+    {
+      "key": "m029",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "过夜费用",
+      "introduction": "去旅馆前台询问住宿费用。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 41
+    },
+    {
+      "key": "m030",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "初来乍到",
+      "introduction": "到旅馆附近的便利店添置补给。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 42
+    },
+    {
+      "key": "m031",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "姐妹出游",
+      "introduction": "和旅馆周围的人打听止痛药。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 43
+    },
+    {
+      "key": "s2-01",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "side",
+      "title": "买把枪",
+      "introduction": "在户外用品店选购武器，也可查看自己的武器柜。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 44
+    },
+    {
+      "key": "m032",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "摩西",
+      "introduction": "开车去摩西的修理厂，请他帮忙找代步车。",
+      "hint": "做完这项任务后，可以把符合条件的车交给盖尔霍恩港的摩西。",
+      "sourceUrl": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-55"
+        ]
+      },
+      "sortOrder": 45
+    },
+    {
+      "key": "m033",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "新造型",
+      "introduction": "到珍珠屋发廊给露西娅换个发型。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 46
+    },
+    {
+      "key": "m034",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "我这身怎么样？",
+      "introduction": "给露西娅挑一套新衣服。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 47
+    },
+    {
+      "key": "m035",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "有药吗？",
+      "introduction": "接听邓克的电话，跟进止痛药的线索。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 48
+    },
+    {
+      "key": "m036",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "代步座驾",
+      "introduction": "替摩西找回一辆卡尼斯攀登者。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-54"
+        ]
+      },
+      "sortOrder": 49
+    },
+    {
+      "key": "m037",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "欠缴房费",
+      "introduction": "和琳达商量结清汽车旅馆的欠款。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 50
+    },
+    {
+      "key": "m038",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "稳操“邓”券",
+      "introduction": "去邓克的拖车，听他讲下一步怎么找药。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 51
+    },
+    {
+      "key": "m039",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "早餐行动",
+      "introduction": "回汽车旅馆探望杰森。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-8"
+        ]
+      },
+      "sortOrder": 52
+    },
+    {
+      "key": "m040",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "咖啡小憩",
+      "introduction": "和搭档喝杯咖啡，商量接下来的安排。",
+      "hint": "自本任务起可在自由活动时用方向键右键切换主角，跟着游戏内提示操作。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2252542.shtml",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-24",
+          "trophy-29"
+        ]
+      },
+      "sortOrder": 53
+    },
+    {
+      "key": "s2-02",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "side",
+      "title": "嗨土",
+      "introduction": "到泥地俱乐部试试越野项目。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 54
+    },
+    {
+      "key": "s2-03",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "side",
+      "title": "拧油门，打砸抢",
+      "introduction": "去找比利，以车手身份加入他的差事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 55
+    },
+    {
+      "key": "s2-04",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "side",
+      "title": "袭击艾弗里当铺",
+      "introduction": "和露西娅相约在盖尔霍恩港的当铺办事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 56
+    },
+    {
+      "key": "s2-05",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "side",
+      "title": "洗劫王牌保龄球",
+      "introduction": "去王牌保龄球馆完成据点委托。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "保龄球馆内拿齐三件关键物品",
+          "detail": "检查手表、武器变体和保险箱。完成后脱离通缉，才能核对「去打保龄吧」奖杯。漏拿可等据点重新开放后补。",
+          "points": [
+            "p-bowling-watch",
+            "p-bowling-gun",
+            "p-bowling-safe"
+          ]
+        },
+        "relatedTrophyKeys": [
+          "trophy-46"
+        ]
+      },
+      "sortOrder": 57
+    },
+    {
+      "key": "s2-06",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "side",
+      "title": "扣押车辆",
+      "introduction": "找回被扣的露西娅座驾。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 58
+    },
+    {
+      "key": "m041",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "为迁居罪恶城做准备",
+      "introduction": "为搬去罪恶城攒够启动资金。",
+      "hint": "进入罪恶城的准备目标需要筹集 15,000 美元。附近可选任务、摩西委托和活动可边玩边完成。",
+      "sourceUrl": "https://www.gamersky.com/handbook/202611/2251922.shtml",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 59
+    },
+    {
+      "key": "m042",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "偷欢快感",
+      "introduction": "跟维吉碰面，接下她提议的差事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 60
+    },
+    {
+      "key": "m043",
+      "chapterKey": "c2",
+      "areaKey": "gellhorn",
+      "taskType": "story",
+      "title": "退房",
+      "introduction": "收拾行李，结清在汽车旅馆的住宿。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "第 2 章退房前检查",
+          "detail": "先读星光汽车旅馆接待处和餐厅的两本读物。退房前留一份游戏手动档。",
+          "points": [
+            "p-starlet-help",
+            "p-starlet-wizard"
+          ],
+          "chapterEnd": true
+        }
+      },
+      "sortOrder": 61
+    },
+    {
+      "key": "m044",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "罪恶城欢迎您",
+      "introduction": "抵达罪恶城，先联系老朋友德雷奎恩。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-4"
+        ]
+      },
+      "sortOrder": 62
+    },
+    {
+      "key": "m045",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "罪犯之选",
+      "introduction": "和德雷奎恩搭档，替波比跑一趟货物交易。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 63
+    },
+    {
+      "key": "m046",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "再会赫德",
+      "introduction": "和布莱恩、洛莉约在城里见面。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 64
+    },
+    {
+      "key": "m047",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "来路不明",
+      "introduction": "把手里的雕像带去卡普里古董店鉴定。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 65
+    },
+    {
+      "key": "m048",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "老妈最懂",
+      "introduction": "去见米娅，了解她新开的地产公司。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 66
+    },
+    {
+      "key": "s3-01",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "side",
+      "title": "获取座驾",
+      "introduction": "在罪恶城给自己找一辆代步车。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 67
+    },
+    {
+      "key": "m049",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "泰龙",
+      "introduction": "杰森到泰龙那里打听新的活儿。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 68
+    },
+    {
+      "key": "m050",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "过来，小猫咪",
+      "introduction": "循着查尔斯的线索调查一批货物。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 69
+    },
+    {
+      "key": "m051",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "给洛瑞娜转钱",
+      "introduction": "给洛瑞娜汇一笔款。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 70
+    },
+    {
+      "key": "m052",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "车辆服务",
+      "introduction": "帮拉乌尔找他要的车。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 71
+    },
+    {
+      "key": "m053",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "继续给洛瑞娜转钱",
+      "introduction": "继续给洛瑞娜汇款。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 72
+    },
+    {
+      "key": "m054",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "聚光灯下",
+      "introduction": "和德雷奎恩去看美金多姿的演出。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 73
+    },
+    {
+      "key": "m055",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "波比时间",
+      "introduction": "开车带波比在罪恶城办几件事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 74
+    },
+    {
+      "key": "m056",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "亚斯马尼的珠宝差事",
+      "introduction": "按亚斯马尼的安排，处理城里的珠宝委托。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 75
+    },
+    {
+      "key": "m057",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "第一印象",
+      "introduction": "和搭档一起去见拉乌尔。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 76
+    },
+    {
+      "key": "m058",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "逮个正着",
+      "introduction": "检查住处附近的可疑动静。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 77
+    },
+    {
+      "key": "m059",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "穿城而过",
+      "introduction": "在城里跟进线索，杰森另有一场会面。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 78
+    },
+    {
+      "key": "m060",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "能力评估",
+      "introduction": "到拉乌尔的据点认识他的队伍。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 79
+    },
+    {
+      "key": "m061",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "克隆钥匙，赚点票子",
+      "introduction": "为兰迪处理一辆佐鲁索跑车的委托。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-26"
+        ]
+      },
+      "sortOrder": 80
+    },
+    {
+      "key": "s3-02",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "side",
+      "title": "与亚戈竞速",
+      "introduction": "留意邀约，在时限内和亚戈跑一场。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": true,
+      "rulePayload": {},
+      "sortOrder": 81
+    },
+    {
+      "key": "m062",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "无疆国家银行",
+      "introduction": "到无疆国家银行查看现场，为后续工作做准备。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 82
+    },
+    {
+      "key": "m063",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "安保专家",
+      "introduction": "去见一位安保方面的行家。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 83
+    },
+    {
+      "key": "m064",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "计划",
+      "introduction": "和拉乌尔的队伍汇合，安排各项准备工作。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 84
+    },
+    {
+      "key": "m065",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "不飙车毋宁死",
+      "introduction": "应德雷奎恩的邀请，出门帮他一把。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 85
+    },
+    {
+      "key": "m066",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "公司财产",
+      "introduction": "去见布莱恩，帮他转运一批装备。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 86
+    },
+    {
+      "key": "m067",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "缺失的一环",
+      "introduction": "找安德莉娅见面，顺着她提供的线索调查。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 87
+    },
+    {
+      "key": "m068",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "芝麻开门",
+      "introduction": "找一个练习用的保险箱，熟悉开锁流程。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 88
+    },
+    {
+      "key": "m069",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "脏病传播",
+      "introduction": "露西娅去片场帮忙拍一支音乐视频。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 89
+    },
+    {
+      "key": "m070",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "南雷奥奈达地产",
+      "introduction": "跟着米娅处理一桩房产业务。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 90
+    },
+    {
+      "key": "s3-03",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "side",
+      "title": "接上雪娜",
+      "introduction": "露西娅按约去接雪娜。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": true,
+      "rulePayload": {},
+      "sortOrder": 91
+    },
+    {
+      "key": "m071",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "暗中悄炸",
+      "introduction": "和搭档准备行动所需的器材。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 92
+    },
+    {
+      "key": "m072",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "砖家楼",
+      "introduction": "接下波比交代的一项差事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 93
+    },
+    {
+      "key": "m073",
+      "chapterKey": "c3",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "犯罪集团",
+      "introduction": "完成准备后，和队伍前往银行。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "第 3 章转场前检查",
+          "detail": "开始这场章末任务前，把海湾公寓浴缸旁和电视前的两本读物读完，并另存手动档。",
+          "points": [
+            "p-bayside-passion",
+            "p-bayside-bush"
+          ],
+          "chapterEnd": true
+        },
+        "relatedTrophyKeys": [
+          "trophy-9"
+        ]
+      },
+      "sortOrder": 94
+    },
+    {
+      "key": "m074",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "大洋海滩",
+      "introduction": "到大洋海滩安顿，熟悉新的活动区域。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 95
+    },
+    {
+      "key": "m075",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "恍若隔世",
+      "introduction": "从露西娅的视角回看一段往事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-5"
+        ]
+      },
+      "sortOrder": 96
+    },
+    {
+      "key": "m076",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "泳池时光",
+      "introduction": "去泳池放松一下。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 97
+    },
+    {
+      "key": "s4-01",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "side",
+      "title": "参加艾迪·阿科斯塔的派对",
+      "introduction": "应艾迪的邀请去参加派对。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 98
+    },
+    {
+      "key": "m077",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "公务车",
+      "introduction": "办理新座驾的相关安排。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 99
+    },
+    {
+      "key": "m078",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "请个律师",
+      "introduction": "预约与律师亚伯会面。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 100
+    },
+    {
+      "key": "m079",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "龙虎派对",
+      "introduction": "接下一场名人活动的安保工作。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 101
+    },
+    {
+      "key": "m080",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "负重在肩",
+      "introduction": "和搭档一起运送一批货物。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 102
+    },
+    {
+      "key": "s4-02",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "side",
+      "title": "来约会！",
+      "introduction": "和搭档约一个晚上外出放松。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 103
+    },
+    {
+      "key": "m081",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "拍/射",
+      "introduction": "和德雷奎恩拍一支宣传片。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 104
+    },
+    {
+      "key": "s4-03",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "side",
+      "title": "烂司机！",
+      "introduction": "循线去找名叫费利佩的司机。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 105
+    },
+    {
+      "key": "m082",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "健美增肌",
+      "introduction": "露西娅去健身房接触新的合作对象。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 106
+    },
+    {
+      "key": "m083",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "全是行李",
+      "introduction": "杰森去机场了解现场，顺便处理一批行李。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 107
+    },
+    {
+      "key": "m084",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "“表”面功夫",
+      "introduction": "和德雷奎恩约见夜店老板。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 108
+    },
+    {
+      "key": "m085",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "注射资金",
+      "introduction": "陪内特跑一趟，处理他朋友的委托。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 109
+    },
+    {
+      "key": "m086",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "素人表演",
+      "introduction": "和西斯科去见一位导演。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 110
+    },
+    {
+      "key": "m087",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "脏活累活",
+      "introduction": "到雷娜那里帮忙处理一项棘手的差事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 111
+    },
+    {
+      "key": "m088",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "带小孩大冒险",
+      "introduction": "在安德烈斯的夜总会帮忙看场。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 112
+    },
+    {
+      "key": "m089",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "证据“弗”现",
+      "introduction": "和德雷奎恩寻找一份敏感材料。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 113
+    },
+    {
+      "key": "m090",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "秀下肌肉",
+      "introduction": "帮科德尔的团队收集行动情报。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 114
+    },
+    {
+      "key": "m091",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "过个家家",
+      "introduction": "和搭档一起帮熟人处理与拉法有关的急事。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-10"
+        ]
+      },
+      "sortOrder": 115
+    },
+    {
+      "key": "m092",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "头版头条",
+      "introduction": "帮美金多姿准备演出和首发派对。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-11"
+        ]
+      },
+      "sortOrder": 116
+    },
+    {
+      "key": "m093",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "贴脸监视",
+      "introduction": "操作无人机，观察几名健美选手的动向。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 117
+    },
+    {
+      "key": "m094",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "配送方式",
+      "introduction": "配合安德莉娅完成一趟配送任务。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 118
+    },
+    {
+      "key": "m095",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "团队建设",
+      "introduction": "通过科德尔安排的考验。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 119
+    },
+    {
+      "key": "m096",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "全包餐",
+      "introduction": "为下一项行动找一辆餐饮车。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 120
+    },
+    {
+      "key": "m097",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "罪恶城国际机场行动",
+      "introduction": "准备就绪后，和队伍前往罪恶城国际机场。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-12"
+        ]
+      },
+      "sortOrder": 121
+    },
+    {
+      "key": "m098",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "清清旧账",
+      "introduction": "等拉乌尔的联络，跟进硬盘那条线。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 122
+    },
+    {
+      "key": "s4-04",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "side",
+      "title": "钱就在这里……",
+      "introduction": "找亚斯马尼打听他掌握的银行相关线索。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-40",
+          "trophy-41"
+        ]
+      },
+      "sortOrder": 123
+    },
+    {
+      "key": "m099",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "撞南墙",
+      "introduction": "和搭档沿已有线索找答案。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "第 4 章转场前检查",
+          "detail": "开始「撞南墙」前另存游戏。检查本章仍想完成的限时邀约。",
+          "chapterEnd": true
+        }
+      },
+      "sortOrder": 124
+    },
+    {
+      "key": "m100",
+      "chapterKey": "c4",
+      "areaKey": "vice",
+      "taskType": "story",
+      "title": "从零开始",
+      "introduction": "和搭档处理本章收尾的事务。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-6"
+        ]
+      },
+      "sortOrder": 125
+    },
+    {
+      "key": "m101",
+      "chapterKey": "c5",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "有“机”可乘",
+      "introduction": "安排一辆接下来要用的车。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 126
+    },
+    {
+      "key": "m102",
+      "chapterKey": "c5",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "“自”意妄为",
+      "introduction": "和搭档讨论新计划，着手做准备。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 127
+    },
+    {
+      "key": "m103",
+      "chapterKey": "c5",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "打包带狗",
+      "introduction": "先和文尼碰头，再去找指定物品。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 128
+    },
+    {
+      "key": "m104",
+      "chapterKey": "c5",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "罪恶城宝贝",
+      "introduction": "接听马蒂亚的联络，了解这次需要帮什么忙。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 129
+    },
+    {
+      "key": "m105",
+      "chapterKey": "c5",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "野性荣耀行动",
+      "introduction": "和队伍一起前去找回一批贵重货物。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-13"
+        ]
+      },
+      "sortOrder": 130
+    },
+    {
+      "key": "m106",
+      "chapterKey": "c5",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "诚实的亚伯",
+      "introduction": "去见亚伯，谈一谈手头的提议。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 131
+    },
+    {
+      "key": "m107",
+      "chapterKey": "c5",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "未竟之事",
+      "introduction": "在继续前核对还有哪些待办事项。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "preCheckAlert": {
+          "label": "终章确认前存档",
+          "detail": "游戏提示处理未尽事宜时先另存手动档，再决定是否推进终局。",
+          "chapterEnd": true
+        }
+      },
+      "sortOrder": 132
+    },
+    {
+      "key": "m108",
+      "chapterKey": "c5",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "保护性拘留",
+      "introduction": "和搭档一起赴约，按任务提示行动。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {},
+      "sortOrder": 133
+    },
+    {
+      "key": "m109",
+      "chapterKey": "c5",
+      "areaKey": "",
+      "taskType": "story",
+      "title": "路的尽头",
+      "introduction": "完成故事最后一项任务。",
+      "hint": "",
+      "sourceUrl": "",
+      "isMissable": false,
+      "rulePayload": {
+        "relatedTrophyKeys": [
+          "trophy-7"
+        ]
+      },
+      "sortOrder": 134
+    }
+  ],
+  "trophies": [
+    {
+      "key": "trophy-1",
+      "number": 1,
+      "title": "罪城有价！",
+      "groupKey": "platinum",
+      "groupLabel": "白金与完成度",
+      "hint": "取得其他 54 项奖杯即可解锁白金。建议先正常推进剧情，再对照「漫漫长路」清单收尾。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 0
+    },
+    {
+      "key": "trophy-2",
+      "number": 2,
+      "title": "仿若天堂",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "第 1 章完成「垂钓」后随剧情获得。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 1
+    },
+    {
+      "key": "trophy-3",
+      "number": 3,
+      "title": "失乐园",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "完成第 1 章，进入下一章后继续完成「包中何物？」并查看奖杯。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 2
+    },
+    {
+      "key": "trophy-4",
+      "number": 4,
+      "title": "奶*、屁股、毒资",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "完成第 2 章并推进到「罪恶城欢迎您」。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 3
+    },
+    {
+      "key": "trophy-5",
+      "number": 5,
+      "title": "罪恶城，宝贝！",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "完成第 3 章后，继续推进第 4 章开头的「大洋海滩」与「恍若隔世」。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 4
+    },
+    {
+      "key": "trophy-6",
+      "number": 6,
+      "title": "世界之巅",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "完成第 4 章，随「从零开始」进度核对奖杯。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 5
+    },
+    {
+      "key": "trophy-7",
+      "number": 7,
+      "title": "得会见好就收",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "完成故事最终任务并查看奖杯。终局确认前可留独立存档。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 6
+    },
+    {
+      "key": "trophy-8",
+      "number": 8,
+      "title": "信任",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "第 2 章完成「早餐行动」后随剧情获得。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 7
+    },
+    {
+      "key": "trophy-9",
+      "number": 9,
+      "title": "洗劫银行",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "完成第 3 章「犯罪集团」（奖杯条件写作「抢劫违禁品集团」）。先回海湾公寓读完两本书。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 8
+    },
+    {
+      "key": "trophy-10",
+      "number": 10,
+      "title": "家事",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "第 4 章完成「过个家家」后随剧情获得。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 9
+    },
+    {
+      "key": "trophy-11",
+      "number": 11,
+      "title": "D调陨落",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "第 4 章完成「头版头条」后随剧情获得。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 10
+    },
+    {
+      "key": "trophy-12",
+      "number": 12,
+      "title": "劫肌",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "第 4 章完成「罪恶城国际机场行动」后随剧情获得。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 11
+    },
+    {
+      "key": "trophy-13",
+      "number": 13,
+      "title": "白色风暴",
+      "groupKey": "story",
+      "groupLabel": "剧情",
+      "hint": "第 5 章完成「野性荣耀行动」后随剧情获得。",
+      "isHidden": true,
+      "sourceUrl": "https://psray.net/trophies/42972?lang=zh-Hans",
+      "sortOrder": 12
+    },
+    {
+      "key": "trophy-14",
+      "number": 14,
+      "title": "漫漫长路",
+      "groupKey": "platinum",
+      "groupLabel": "白金与完成度",
+      "hint": "通关后打开「进度 > 统计 > 100%完成度」逐项核对。前三章优先拿易错过读物，读物与换书点合计至少 30 项。过程中可同步扫描载具、做支线和挑战。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+      "sortOrder": 13
+    },
+    {
+      "key": "trophy-15",
+      "number": 15,
+      "title": "炫炮特技",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "累计完成 250 个不同的特技点。跳跃、桥下飞行、穿缝飞行与定点跳伞可混合累计。100% 完成度的目标另为 300 项。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 14
+    },
+    {
+      "key": "trophy-16",
+      "number": 16,
+      "title": "样样通，样样松",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "钓鱼、狩猎、高尔夫、靶场、台球、投篮、电子游戏、竞速与特技各完成一次。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 15
+    },
+    {
+      "key": "trophy-17",
+      "number": 17,
+      "title": "射击专家",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "去格里芬靶场与罗杰斯牧场报名，再逐项拿金牌。两个场地的挑战都计入。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 16
+    },
+    {
+      "key": "trophy-18",
+      "number": 18,
+      "title": "顶趣",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "14 处顶趣无人机竞速地点各取得至少一场胜利。冲 100% 时还需处理每处的其他场次。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 17
+    },
+    {
+      "key": "trophy-19",
+      "number": 19,
+      "title": "赚钱，不赚吆喝",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "赢 20 场不同赛事。按地图的竞速筛选，打完后核对各组胜场。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 18
+    },
+    {
+      "key": "trophy-20",
+      "number": 20,
+      "title": "上钩了",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "第 1 章「风水」后留意卡尔短信，去兰托礁岛西边的紫色钓鱼点完成挑战。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 19
+    },
+    {
+      "key": "trophy-21",
+      "number": 21,
+      "title": "摇杆大师",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "任选一款家用或街机小游戏，至少完整通关一次。进入后直接退出只适用于 100% 清单的游玩计数。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 20
+    },
+    {
+      "key": "trophy-22",
+      "number": 22,
+      "title": "重返正途",
+      "groupKey": "side",
+      "groupLabel": "角色支线",
+      "hint": "第 3 章用露西娅接安迪的电话，前往贝尔维尔开启委托并做完整条任务线。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 21
+    },
+    {
+      "key": "trophy-23",
+      "number": 23,
+      "title": "不是船的问题",
+      "groupKey": "side",
+      "groupLabel": "角色支线",
+      "hint": "「岛屿之梦」后留意肯顿来电，打捞并交齐 7 组沉船宝物，再回店完成末尾委托。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 22
+    },
+    {
+      "key": "trophy-24",
+      "number": 24,
+      "title": "独行骑手",
+      "groupKey": "side",
+      "groupLabel": "角色支线",
+      "hint": "「咖啡小憩」后去泥地俱乐部见比利，沿地图上的比利委托做完末尾任务。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 23
+    },
+    {
+      "key": "trophy-25",
+      "number": 25,
+      "title": "陌生人和怪胎",
+      "groupKey": "side",
+      "groupLabel": "角色支线",
+      "hint": "完成 8 条计入杯的完整陌生人任务线。可按攻略核对柯克、凯尔、亚戈等人的支线；以主机奖杯进度为准。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 24
+    },
+    {
+      "key": "trophy-26",
+      "number": 26,
+      "title": "供需关系",
+      "groupKey": "side",
+      "groupLabel": "角色支线",
+      "hint": "「克隆钥匙，赚点票子」后接兰迪的 16 辆车愿望清单，交付并完成随后出现的委托。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 25
+    },
+    {
+      "key": "trophy-27",
+      "number": 27,
+      "title": "甩一甩！",
+      "groupKey": "side",
+      "groupLabel": "角色支线",
+      "hint": "第 3 章开启泰龙支线后，继续处理其地图委托，完成尾声任务。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 26
+    },
+    {
+      "key": "trophy-28",
+      "number": 28,
+      "title": "积极心态",
+      "groupKey": "exploration",
+      "groupLabel": "探索与收集",
+      "hint": "完成所有紫色标记的户外冥想地点。普通地点带两名角色分别做，最后去卡拉加山顶。首章阳台教学可在后续补学。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 27
+    },
+    {
+      "key": "trophy-29",
+      "number": 29,
+      "title": "公平竞争",
+      "groupKey": "side",
+      "groupLabel": "角色支线",
+      "hint": "「咖啡小憩」后用杰森接布雷特的狩猎线，完成独特动物委托。确切触发目标以当前游戏进度为准。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 28
+    },
+    {
+      "key": "trophy-30",
+      "number": 30,
+      "title": "别碰我的卡组",
+      "groupKey": "exploration",
+      "groupLabel": "探索与收集",
+      "hint": "集齐 3 套完整收藏卡，可先在互动地图选离当前路线近的套组。100% 完成度另需 15 套。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 29
+    },
+    {
+      "key": "trophy-31",
+      "number": 31,
+      "title": "窥爽了吧！",
+      "groupKey": "exploration",
+      "groupLabel": "探索与收集",
+      "hint": "用手机的「AI 爽窥」步行扫描 100 个不同地点。地标、奇物、雕塑、广告牌和标记均可累计。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 30
+    },
+    {
+      "key": "trophy-32",
+      "number": 32,
+      "title": "最后一事",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "完成任意 50 项挑战。先做其他奖杯及活动，再到「进度 > 挑战」选容易补的项目。100% 另需 70 项。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 31
+    },
+    {
+      "key": "trophy-33",
+      "number": 33,
+      "title": "亡命同行",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "「咖啡小憩」后和搭档同行，游戏内达到四星通缉后共同离开追捕区。第 4 章银行金库委托可以顺带完成。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 32
+    },
+    {
+      "key": "trophy-34",
+      "number": 34,
+      "title": "购物疗法",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "和搭档连续处理 3 个游戏内商店目标，每次之间保持通缉，最后一起逃离。可先用地图选一条距离短的路线。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 33
+    },
+    {
+      "key": "trophy-35",
+      "number": 35,
+      "title": "好货不少",
+      "groupKey": "exploration",
+      "groupLabel": "探索与收集",
+      "hint": "用手机扫描 100 种不同载具。按载具分类核对发现数，路过的船只和飞机也可登记。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 34
+    },
+    {
+      "key": "trophy-36",
+      "number": 36,
+      "title": "神枪手",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "游戏内提高专注值，在一次战斗专注开启期间完成 5 次击倒。可等剧情后期专注等级提高再做。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 35
+    },
+    {
+      "key": "trophy-37",
+      "number": 37,
+      "title": "猫鼠游戏",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "在罪恶城国际机场驾驶接驳登机桥的大型客机升空，并飞离机场一段距离。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 36
+    },
+    {
+      "key": "trophy-38",
+      "number": 38,
+      "title": "充满挑战的坦克",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "在地图西南的零英里航空站找到犀牛坦克，登车后按游戏内条件触发。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 37
+    },
+    {
+      "key": "trophy-39",
+      "number": 39,
+      "title": "神出鬼没",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "第 3 章完成亚斯马尼的珠宝差事后，用解锁的工具走游戏内潜行路线。撤离前检查警报和监控目标。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 38
+    },
+    {
+      "key": "trophy-40",
+      "number": 40,
+      "title": "极限取款",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "第 4 章完成「钱就在这里……」后开启银行金库活动，累计 5 家并成功逃离。游戏 100% 清单要求 8 家。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 39
+    },
+    {
+      "key": "trophy-41",
+      "number": 41,
+      "title": "经典的闪电突击",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "第 4 章可随「钱就在这里……」同步拿杯。做完相关游戏内目标后检查是否已脱离通缉区域。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 40
+    },
+    {
+      "key": "trophy-42",
+      "number": 42,
+      "title": "快活之州",
+      "groupKey": "exploration",
+      "groupLabel": "探索与收集",
+      "hint": "用飞机巡查雷奥奈达地图的黑色雾区，直到各处都已显示。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 41
+    },
+    {
+      "key": "trophy-43",
+      "number": 43,
+      "title": "有害生物防治",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "在游戏内完成每个帮派至少一个据点。用「进度 > 帮派」查缺；冲 100% 可顺带完成。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 42
+    },
+    {
+      "key": "trophy-44",
+      "number": 44,
+      "title": "序幕拉开……",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "前往大洋海滩的海景屋顶酒吧，点一杯苹果马天尼，在酒吧旁喝下。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 43
+    },
+    {
+      "key": "trophy-45",
+      "number": 45,
+      "title": "罪过罪过",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "第 3 章取得钥匙克隆器后，到罪恶城南边的展厅驾驶蓝色女妖跑车冲出玻璃窗。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 44
+    },
+    {
+      "key": "trophy-46",
+      "number": 46,
+      "title": "去打保龄吧",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "在王牌保龄球馆取得手表、独特霰弹枪变体和保险箱物品，再逃离。若少拿，可等据点重新开放补齐。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 45
+    },
+    {
+      "key": "trophy-47",
+      "number": 47,
+      "title": "个人最佳",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "让杰森和露西娅同时达到最高力量等级。可呼叫搭档并一起训练，再从人物界面核对。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 46
+    },
+    {
+      "key": "trophy-48",
+      "number": 48,
+      "title": "行动胜于雄辩",
+      "groupKey": "activities",
+      "groupLabel": "活动与挑战",
+      "hint": "累积 500 次影响犯罪侧写的游戏行为。开启对应的界面通知，正常游玩到后期再检查。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 47
+    },
+    {
+      "key": "trophy-49",
+      "number": 49,
+      "title": "大概运气不好吧",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "第 3 章「能力评估」后，单独用露西娅回到序幕的小哈瓦那贷款店完成对应游戏内行动，再步行脱离追捕。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 48
+    },
+    {
+      "key": "trophy-50",
+      "number": 50,
+      "title": "真相就在那里",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "凌晨两点后独自去星光汽车旅馆西北道路，寻找灯光闪烁的车辆，跟进树林中的飞碟事件并选择帮助。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 49
+    },
+    {
+      "key": "trophy-51",
+      "number": 51,
+      "title": "全中",
+      "groupKey": "action",
+      "groupLabel": "行动与彩蛋",
+      "hint": "骑游戏内摩托时使用近战侧踢，累计命中 10 次，进度可在奖杯列表核对。",
+      "isHidden": true,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 50
+    },
+    {
+      "key": "trophy-52",
+      "number": 52,
+      "title": "抽个小成",
+      "groupKey": "economy",
+      "groupLabel": "载具与资产",
+      "hint": "通过游戏内联系人清算带标记钞票，累计 25 万美元。第 4 章的金库活动进度可顺带贡献。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 51
+    },
+    {
+      "key": "trophy-53",
+      "number": 53,
+      "title": "犒劳自己",
+      "groupKey": "economy",
+      "groupLabel": "载具与资产",
+      "hint": "各商店消费累计 10 万美元。购买车库之外，可把常用武器、改装与服装纳入平时消费。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 52
+    },
+    {
+      "key": "trophy-54",
+      "number": 54,
+      "title": "小盒子",
+      "groupKey": "economy",
+      "groupLabel": "载具与资产",
+      "hint": "第 2 章「代步座驾」后从手机的地产应用购买全部 8 处可购车库，合计约 16 万美元。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 53
+    },
+    {
+      "key": "trophy-55",
+      "number": 55,
+      "title": "随时待命",
+      "groupKey": "economy",
+      "groupLabel": "载具与资产",
+      "hint": "「摩西」后解锁飞车兄弟。准备车位后在支持登记的车库登记 10 辆，早期可先选无追踪器的车。",
+      "isHidden": false,
+      "sourceUrl": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+      "sortOrder": 54
+    }
+  ],
+  "eggs": [
+    {
+      "key": "egg-donnie-trunk",
+      "progressKey": "p-donnie-revolver",
+      "chapterKey": "c1",
+      "title": "唐尼车里的武器改款",
+      "region": "兰托礁岛",
+      "status": "limited",
+      "introduction": "「消失的老唐」中有一个可顺手查看的后备箱。",
+      "reward": "唐尼的霍克与立德 .38 左轮手枪",
+      "deadline": "第 1 章「消失的老唐」离开现场前。漏拿可回任务前的手动存档。",
+      "trigger": "任务中处理完拖车外的目标后，离开前打开唐尼汽车的后备箱，拿走武器改款。",
+      "deadlines": [
+        "m021"
+      ],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202611/2252348.shtml",
+          "label": "第 1 章易错过内容"
+        }
+      ],
+      "sortOrder": 0
+    },
+    {
+      "key": "egg-vanessa-garage",
+      "progressKey": "egg-vanessa-garage",
+      "chapterKey": "c3",
+      "title": "凡妮莎的笔记本与隐藏车库",
+      "region": "海湾公寓、珍珠区",
+      "status": "limited",
+      "introduction": "第 3 章的住处留有一台锁住的笔记本。",
+      "reward": "凡妮莎的嚎叫者（粉色跑车）与德尔里奥大道车库",
+      "deadline": "第 3 章完成「罪恶城欢迎您」后，建议在开始「犯罪集团」前领完；进入第 4 章后无法初次解锁。",
+      "trigger": "在海湾公寓调查狗的照片和卧室画框。笔记本密码为 Muffins-Queen-15；查看消息拿到车库码 92665。到珍珠区南部纹身店旁带蝴蝶结涂鸦的车库输入代码，开出跑车，随后可免费登记。",
+      "deadlines": [
+        "m073"
+      ],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202611/2251224.shtml",
+          "label": "车库谜题与位置"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=3NenHgCNpn8",
+          "label": "IGN 实机流程"
+        }
+      ],
+      "sortOrder": 1
+    },
+    {
+      "key": "egg-antique-statue",
+      "progressKey": "egg-antique-statue",
+      "chapterKey": "c3",
+      "title": "来路不明的古董交易",
+      "region": "卡普里及周边",
+      "status": "limited",
+      "introduction": "与古董商的第一次对话会影响后续委托和额外奖励。",
+      "reward": "首次交出雕像可取得豪华手表；完成后续并搜查现场可取得现金、珠宝和 32 年式哈斯勒",
+      "deadline": "首次拒绝就会失去这次手表机会。若已拒绝，可在第 3 章内拨电话续做支线；建议在「犯罪集团」前完成。",
+      "trigger": "想保住全部机会，在「来路不明」首次交易时接受交换，随后处理联系人发来的线索。若已经拒绝，先在手机里联系哈利法克斯，然后按联络继续；尾声离开前查看现场能拿的物品。",
+      "deadlines": [
+        "m047",
+        "m073"
+      ],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202612/2257522_3.shtml",
+          "label": "首次选择与手表"
+        },
+        {
+          "url": "https://www.gamersky.com/handbook/202611/2252577.shtml",
+          "label": "分支流程及奖励"
+        }
+      ],
+      "sortOrder": 2
+    },
+    {
+      "key": "egg-monty-pistol",
+      "progressKey": "egg-monty-pistol",
+      "chapterKey": "c3",
+      "title": "蒙提的拍摄室",
+      "region": "「缺失的一环」任务区域",
+      "status": "limited",
+      "introduction": "任务撤离前，可以绕回一处房间找隐藏物品。",
+      "reward": "蒙提的 1922 手枪改款",
+      "deadline": "第 3 章「缺失的一环」跟安德莉娅撤出大楼前。错过需回任务前的存档。",
+      "trigger": "撤离阶段先回蒙提办公室，检查拍摄室地板，拾取有独特物品标记的手枪。",
+      "deadlines": [
+        "m067"
+      ],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202612/2259725_25.shtml",
+          "label": "手枪位置"
+        },
+        {
+          "url": "https://www.gamersky.com/handbook/202612/2257522_3.shtml",
+          "label": "任务窗口"
+        }
+      ],
+      "sortOrder": 3
+    },
+    {
+      "key": "egg-gil-safe",
+      "progressKey": "egg-gil-safe",
+      "chapterKey": "c3",
+      "title": "吉尔的练习保险箱",
+      "region": "「芝麻开门」任务区域",
+      "status": "limited",
+      "introduction": "这次保险箱练习有一份首试成功的奖励。",
+      "reward": "吉尔的卡林加 .50 手枪改款和 1,500 美元",
+      "deadline": "第 3 章「芝麻开门」第一次尝试。若失败，想补奖励就读取挑战前的存档。",
+      "trigger": "开始任务前另存一档。进入练习后按游戏提示打开保险箱，第一次成功后核对两项奖励。",
+      "deadlines": [
+        "m068"
+      ],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202612/2257522_3.shtml",
+          "label": "首试奖励条件"
+        }
+      ],
+      "sortOrder": 4
+    },
+    {
+      "key": "egg-airport-lmg",
+      "progressKey": "egg-airport-lmg",
+      "chapterKey": "c4",
+      "title": "机场行动的隐藏机枪",
+      "region": "罪恶城国际机场",
+      "status": "limited",
+      "introduction": "机场行动的撤离阶段有一件能拾取的独特改款。",
+      "reward": "弗朗西斯科的 LMG 6",
+      "deadline": "第 4 章「罪恶城国际机场行动」最后一段，杰森坐上逃逸车前。",
+      "trigger": "在杰森负责掩护的最后一段查看弗朗西斯科掉落的机枪，先拾取再上撤离车。想对照具体画面可打开参考图文。",
+      "deadlines": [
+        "m097"
+      ],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202611/2254320.shtml",
+          "label": "机枪位置与截止条件"
+        }
+      ],
+      "sortOrder": 5
+    },
+    {
+      "key": "egg-skunk-ape",
+      "progressKey": "egg-skunk-ape",
+      "chapterKey": "",
+      "title": "柯克与臭猿",
+      "region": "哈姆雷特、鹈鹕谷、水蝮蛇湖",
+      "status": "revisit",
+      "introduction": "从一张寻找神秘动物的传单开始的三段调查。",
+      "reward": "首段 1,000 美元；末段获得红树林先生莱尔德 350 镇静步枪。整条任务线计入「陌生人和怪胎」",
+      "deadline": "第 1 章可开始，第 2 章起才能收尾，通关后可继续。末段额外 10,000 美元取决于一次性选择。",
+      "trigger": "阅读哈姆雷特斯基特酒吧的传单后打给柯克，夜间去见他。第二段登记三处树雕并提交，等他发短信后用同一角色在夜间赴约。想拿额外现金，尾声要选择射击红树林先生并交给柯克。其他选择也能拿到步枪并计入陌生人任务线。",
+      "deadlines": [],
+      "trophyKeys": [
+        "trophy-25"
+      ],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202612/2258371.shtml",
+          "label": "传单与首段流程"
+        },
+        {
+          "url": "https://www.gamersky.com/handbook/202612/2258405.shtml",
+          "label": "尾声与分支奖励"
+        },
+        {
+          "url": "https://www.powerpyx.com/gta-6-all-strangers-freaks-side-missions/",
+          "label": "通关后可用性参考（英文）"
+        }
+      ],
+      "sortOrder": 6
+    },
+    {
+      "key": "egg-missing-tourists",
+      "progressKey": "egg-missing-tourists",
+      "chapterKey": "",
+      "title": "盖尔霍恩港失踪游客",
+      "region": "盖尔霍恩港",
+      "status": "revisit",
+      "introduction": "从失踪海报和一张来历可疑的照片展开调查。",
+      "reward": "完整做完计入「陌生人和怪胎」的一条任务线；攻略未列固定现金或独特装备",
+      "deadline": "第 2 章可开始，退房后可在港口找其他海报继续，通关后可补。",
+      "trigger": "在星光汽车旅馆的办公室读失踪海报，或在盖尔霍恩港的 247 便利店外墙找替代海报。调查海报后跟进手机收到的照片和标记，完成后续「失踪人员」才算整条线结束。",
+      "deadlines": [],
+      "trophyKeys": [
+        "trophy-25"
+      ],
+      "sources": [
+        {
+          "url": "https://www.powerpyx.com/gta-6-gellhorns-missing-tourists-walkthrough/",
+          "label": "替代海报与流程（英文）"
+        },
+        {
+          "url": "https://www.powerpyx.com/gta-6-all-strangers-freaks-side-missions/",
+          "label": "通关后可用性参考（英文）"
+        }
+      ],
+      "sortOrder": 7
+    },
+    {
+      "key": "egg-ufo-road",
+      "progressKey": "egg-ufo-road",
+      "chapterKey": "",
+      "title": "凯利郡夜间飞碟",
+      "region": "星光汽车旅馆西北",
+      "status": "revisit",
+      "introduction": "夜路旁一辆灯光闪烁的车，是一段隐藏遭遇的线索。",
+      "reward": "隐藏奖杯「真相就在那里」，并可作为后续外星人事件的前置",
+      "deadline": "通关后可补这个奖杯；需要凌晨、独自到访且事件成功刷新。",
+      "trigger": "游戏内凌晨 2 点后单独到星光汽车旅馆西北的乡间道路。看到闪灯车辆后沿小路进树林，和遇到的人交谈并提供帮助，跟进到路边。没刷出车辆时离开区域再回来。",
+      "deadlines": [],
+      "trophyKeys": [
+        "trophy-50"
+      ],
+      "sources": [
+        {
+          "url": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+          "label": "飞碟奖杯实测（英文）"
+        }
+      ],
+      "sortOrder": 8
+    },
+    {
+      "key": "egg-alien-bunker",
+      "progressKey": "egg-alien-bunker",
+      "chapterKey": "",
+      "title": "外星人梦境与地下设施",
+      "region": "盖尔霍恩港、哈姆雷特以南",
+      "status": "unknown",
+      "introduction": "夜间飞碟遭遇后，还可以继续追查一串梦境线索。",
+      "reward": "完成营救的角色获得永久生命、耐力和专注上限提升",
+      "deadline": "需要先完成夜间遭遇并触发梦境。永久属性奖励的最后可取得章节尚未核实。",
+      "trigger": "用同一角色完成飞碟后续绑架，再游玩一阵并睡觉。梦中数天花板线条记下本次密码，按线索完成控制面板。醒来后到哈姆雷特以南的设施，用梦中密码进入，照参考图文完成营救。",
+      "deadlines": [],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202611/2250155.shtml?gsAppOpenWithNewWindow=true",
+          "label": "梦境、密码与设施流程"
+        }
+      ],
+      "sortOrder": 9
+    },
+    {
+      "key": "egg-vice-portal",
+      "progressKey": "egg-vice-portal",
+      "chapterKey": "",
+      "title": "复古罪恶都市传送门",
+      "region": "兰托礁岛、全州变电站",
+      "status": "unknown",
+      "introduction": "一座无线电塔、一串变电站按键和一处只在夜间出现的入口。",
+      "reward": "汤米的夏威夷衬衫与「美式荣耀」摩托车",
+      "deadline": "传送门的开放时段为游戏内 19:00 至次日 06:00；章节截止未见可靠资料。",
+      "trigger": "用杰森到兰托礁岛无线电塔开电视，按参考图文顺序操作 12 座变电站，途中保持正常行驶而不使用快速旅行。收到反应堆 02 的短信后，夜间进入哈姆雷特以东发电站，完成门内的互动再返回。",
+      "deadlines": [],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202611/2251889.shtml?gsAppOpenWithNewWindow=true",
+          "label": "12 座变电站与顺序"
+        },
+        {
+          "url": "https://www.gamersky.com/handbook/202611/2251889_2.shtml",
+          "label": "传送门与领取奖励"
+        }
+      ],
+      "sortOrder": 10
+    },
+    {
+      "key": "egg-lighthouse",
+      "progressKey": "egg-lighthouse",
+      "chapterKey": "",
+      "title": "小哈丁岛灯塔幽灵船",
+      "region": "伦纳德郡东北海域",
+      "status": "unknown",
+      "introduction": "午夜上灯塔调查，线索会把你引向一艘沉船。",
+      "reward": "独特投掷武器「诅咒刀」",
+      "deadline": "午夜到灯塔，后续需要潜水装备。资料未给出章节截止，也未确认所有阶段都能在通关后首次触发。",
+      "trigger": "午夜登上小哈丁岛灯塔，回楼梯下拾取照片，再到灯塔往西的小岛找废屋日志。带潜水装备到灯塔以东的沉船，找到诅咒刀后回塔顶观察。",
+      "deadlines": [],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202611/2251674.shtml?gsAppOpenWithNewWindow=true",
+          "label": "灯塔线索与沉船位置"
+        }
+      ],
+      "sortOrder": 11
+    },
+    {
+      "key": "egg-beach-rooftop",
+      "progressKey": "egg-beach-rooftop",
+      "chapterKey": "",
+      "title": "华盛顿海滩屋顶异象",
+      "region": "华盛顿海滩",
+      "status": "unknown",
+      "introduction": "夜间停车楼的目击事件，会指向附近三座屋顶。",
+      "reward": "三把独特步枪，IAA SMS-01、FIB SM-69、内部调查组 FF-SR",
+      "deadline": "已见第 3 章露西娅夜间触发；是否能在更晚章节首次拿齐尚未证实。优先在第 3 章尝试。",
+      "trigger": "夜间用露西娅前往华盛顿海滩的多层停车楼顶，按参考图文确认目标楼。事件结束后到周围三座建筑的顶层拾取，每处一把。",
+      "deadlines": [],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/handbook/202612/2257020.shtml",
+          "label": "停车楼、三处楼顶及实测时段"
+        }
+      ],
+      "sortOrder": 12
+    },
+    {
+      "key": "egg-arthur-hat",
+      "progressKey": "egg-arthur-hat",
+      "chapterKey": "",
+      "title": "亚瑟·摩根的牛仔帽",
+      "region": "盖尔霍恩港南缘",
+      "status": "unknown",
+      "introduction": "白天出现的庭院旧货摊藏着一件《荒野大镖客：救赎 2》的致敬服饰。",
+      "reward": "正宗牛仔帽，售价 35 美元，购入后在衣柜穿戴",
+      "deadline": "第 2 章起可尝试，白天随机出摊。尚未核实是否有章节截止。",
+      "trigger": "白天找带气球和牛仔立牌的旧货摊。在沙发的吉他盒顶部查看帽子并购买，没出摊可隔个游戏日再试。",
+      "deadlines": [],
+      "trophyKeys": [],
+      "sources": [
+        {
+          "url": "https://www.gamersky.com/news/202612/2258934.shtml",
+          "label": "旧货摊位置与奖励"
+        }
+      ],
+      "sortOrder": 13
+    }
+  ],
+  "guides": [
+    {
+      "key": "gta6-platinum-roadmap",
+      "section": "roadmap",
+      "title": "白金路线指引",
+      "content": "1. 剧情途中：在前三章转场前留手动档，先读住处和旅馆的限时读物。沿路用手机扫描不同载具和地点。\n2. 推进支线：「咖啡小憩」后可带搭档做冥想和双人奖杯。跟进肯顿、安迪、比利、兰迪等任务线。\n3. 通关补完：打开游戏「进度 > 统计 > 100%完成度」逐项核对。读物与换书点合计 30 项，收藏卡 15 套，冥想 15 次，挑战 70 项。\n备注：个别读物的备用地点资料仍不一致，优先使用转场前的位置。首章阳台冥想可错过，后续另有教学，户外点仍可做。",
+      "links": [
+        {
+          "label": "100% 完成度攻略（英文）",
+          "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/"
+        }
+      ],
+      "sortOrder": 0
+    },
+    {
+      "key": "gta6-sources",
+      "section": "sources",
+      "title": "攻略与资料来源",
+      "content": "部分读物和地点采用中文暂译，条目下保留原名供对照。当前为原样平移版本，后续可在管理员后台持续补充缺失点位与中后期提示。",
+      "links": [
+        {
+          "label": "游戏官方网站",
+          "url": "https://www.rockstargames.com/VI"
+        },
+        {
+          "label": "游民星空 GTA 6 攻略专区",
+          "url": "https://www.gamersky.com/z/gta6/handbook/"
+        },
+        {
+          "label": "中文图文流程",
+          "url": "https://www.gamersky.com/tools/guide-map/roadbooks/55"
+        },
+        {
+          "label": "游民星空中文互动地图",
+          "url": "https://www.gamersky.com/tools/map/gta6/"
+        },
+        {
+          "label": "游民星空白金攻略",
+          "url": "https://www.gamersky.com/handbook/202611/2249945.shtml"
+        },
+        {
+          "label": "简体中文奖杯名称",
+          "url": "https://psray.net/trophies/42972?lang=zh-Hans"
+        },
+        {
+          "label": "任务流程参考（英文）",
+          "url": "https://www.powerpyx.com/gta-6-full-walkthrough-all-missions"
+        },
+        {
+          "label": "100% 完成度与收集（英文）",
+          "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/"
+        },
+        {
+          "label": "奖杯达成参考（英文）",
+          "url": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/"
+        }
+      ],
+      "sortOrder": 1
+    }
+  ]
+}
