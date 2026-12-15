@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	model "questglass/internal/model/user"
@@ -16,14 +17,50 @@ import (
 
 var generateFromPassword = bcrypt.GenerateFromPassword
 
-func Register(_ context.Context, input *RegisterInput) (*UserOutput, error) {
+func GetCaptcha(ctx context.Context, _ *struct{}) (*CaptchaOutput, error) {
+	clientIP := ClientIPFromContext(ctx)
+	if allowed, retry := service.CheckCaptchaRateLimit(clientIP); !allowed {
+		return nil, huma.Error429TooManyRequests(fmt.Sprintf("获取验证码过于频繁，请在 %d 秒后重试", retry))
+	}
+
+	challenge, err := service.GenerateBuiltinCaptcha()
+	if err != nil {
+		return nil, huma.Error500InternalServerError("生成验证码失败")
+	}
+
+	out := &CaptchaOutput{}
+	out.Body.ID = challenge.ID
+	out.Body.ImageDataURL = challenge.ImageDataURL
+	out.Body.ExpiresInSeconds = challenge.ExpiresInSeconds
+	return out, nil
+}
+
+func Register(ctx context.Context, input *RegisterInput) (*UserOutput, error) {
 	if !service.IsRegistrationAllowed() {
 		return nil, huma.Error403Forbidden("当前站点已关闭公开注册，请联系管理员")
 	}
 
+	clientIP := ClientIPFromContext(ctx)
+	if allowed, retry := service.CheckRegisterRateLimit(clientIP); !allowed {
+		return nil, huma.Error429TooManyRequests(fmt.Sprintf("注册请求过于频繁，请在 %d 秒后重试", retry))
+	}
+
 	username := strings.TrimSpace(input.Body.Username)
-	if username == "" {
-		return nil, huma.Error422UnprocessableEntity("用户名不能为空")
+	if err := service.ValidateRegisterUsername(username); err != nil {
+		return nil, huma.Error422UnprocessableEntity(err.Error())
+	}
+	if strings.TrimSpace(input.Body.Password) == "" {
+		return nil, huma.Error422UnprocessableEntity("密码不能为空白字符")
+	}
+
+	if err := service.VerifyHumanChallenge(
+		ctx,
+		input.Body.CaptchaID,
+		input.Body.CaptchaCode,
+		input.Body.TurnstileToken,
+		clientIP,
+	); err != nil {
+		return nil, huma.Error400BadRequest(err.Error())
 	}
 
 	hash, err := generateFromPassword([]byte(input.Body.Password), bcrypt.DefaultCost)
@@ -53,23 +90,64 @@ func Register(_ context.Context, input *RegisterInput) (*UserOutput, error) {
 	return newUserOutput(u), nil
 }
 
-func Login(_ context.Context, input *CredentialsInput) (*TokenOutput, error) {
-	var u model.User
+func Login(ctx context.Context, input *CredentialsInput) (*TokenOutput, error) {
+	clientIP := ClientIPFromContext(ctx)
+	if allowed, retry := service.CheckLoginRateLimit(clientIP); !allowed {
+		return nil, huma.Error429TooManyRequests(fmt.Sprintf("登录尝试过于频繁，请在 %d 秒后重试", retry))
+	}
+
 	username := strings.TrimSpace(input.Body.Username)
+	if locked, retry := service.CheckLoginLockout(username); locked {
+		return nil, huma.Error429TooManyRequests(fmt.Sprintf("连续输错密码次数过多，账号已临时锁定，请在 %d 秒后重试", retry))
+	}
+
+	_, effectiveCaptcha, _, _ := service.GetCaptchaConfig()
+	if effectiveCaptcha != "off" && service.NeedLoginCaptcha(clientIP, username) {
+		if err := service.VerifyHumanChallenge(
+			ctx,
+			input.Body.CaptchaID,
+			input.Body.CaptchaCode,
+			input.Body.TurnstileToken,
+			clientIP,
+		); err != nil {
+			if errors.Is(err, service.ErrCaptchaRequired) {
+				return nil, huma.Error400BadRequest("连续登录失败次数较多，请完成人机验证")
+			}
+			return nil, huma.Error400BadRequest(err.Error())
+		}
+	}
+
+	var u model.User
 	if err := db.DB.Where("username = ?", username).First(&u).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
+			_, lockedNow, needCaptcha := service.RecordLoginFailure(clientIP, username)
+			if lockedNow {
+				return nil, huma.Error429TooManyRequests("连续输错密码次数过多，账号已临时锁定 15 分钟")
+			}
+			if needCaptcha && effectiveCaptcha != "off" {
+				return nil, huma.Error401Unauthorized("用户名或密码错误，下次登录需先完成人机验证")
+			}
 			return nil, huma.Error401Unauthorized("用户名或密码错误")
 		}
 		return nil, huma.Error500InternalServerError("查询用户失败")
+	}
+
+	if bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(input.Body.Password)) != nil {
+		_, lockedNow, needCaptcha := service.RecordLoginFailure(clientIP, username)
+		if lockedNow {
+			return nil, huma.Error429TooManyRequests("连续输错密码次数过多，账号已临时锁定 15 分钟")
+		}
+		if needCaptcha && effectiveCaptcha != "off" {
+			return nil, huma.Error401Unauthorized("用户名或密码错误，下次登录需先完成人机验证")
+		}
+		return nil, huma.Error401Unauthorized("用户名或密码错误")
 	}
 
 	if !u.IsActive() {
 		return nil, huma.Error403Forbidden("该账号已被禁用")
 	}
 
-	if bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(input.Body.Password)) != nil {
-		return nil, huma.Error401Unauthorized("用户名或密码错误")
-	}
+	service.ClearLoginFailures(clientIP, username)
 
 	token, err := service.GenerateJWT(&u)
 	if err != nil {
@@ -109,9 +187,17 @@ func UpdateProfile(ctx context.Context, input *UpdateProfileInput) (*UserOutput,
 }
 
 func ChangePassword(ctx context.Context, input *ChangePasswordInput) (*MessageOutput, error) {
+	clientIP := ClientIPFromContext(ctx)
+	if allowed, retry := service.CheckPasswordChangeRateLimit(clientIP); !allowed {
+		return nil, huma.Error429TooManyRequests(fmt.Sprintf("修改密码请求过于频繁，请在 %d 秒后重试", retry))
+	}
+
 	u, err := RequireUser(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if strings.TrimSpace(input.Body.NewPassword) == "" {
+		return nil, huma.Error400BadRequest("新密码不能为空白字符")
 	}
 	if bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(input.Body.CurrentPassword)) != nil {
 		return nil, huma.Error400BadRequest("当前密码不正确")

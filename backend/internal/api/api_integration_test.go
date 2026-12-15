@@ -69,14 +69,19 @@ func setupIntegrationApp(t *testing.T) *fiber.App {
 		t.Fatalf("sql db: %v", err)
 	}
 	t.Cleanup(func() {
+		service.ResetAuthSecurityForTest()
 		_ = sqlDB.Close()
 		config.Current = prevCfg
 		db.DB = prevDB
 	})
 	db.DB = gormDB
 
+	service.ResetAuthSecurityForTest()
 	if err := service.BootstrapSystem(); err != nil {
 		t.Fatalf("bootstrap system: %v", err)
+	}
+	if err := service.UpsertSetting(setting.KeyCaptchaProvider, "off"); err != nil {
+		t.Fatalf("disable captcha for integration base: %v", err)
 	}
 	if err := seed.SeedDefaultGames(); err != nil {
 		t.Fatalf("seed games: %v", err)
@@ -352,5 +357,74 @@ func TestAdminGameCMSAndBundleRoundtrip(t *testing.T) {
 	importResp.Body.Close()
 	if importResp.StatusCode != http.StatusOK {
 		t.Fatalf("re-import bundle status: %d", importResp.StatusCode)
+	}
+}
+
+func TestAdminSecuritySettingsAndTurnstilePublicSafety(t *testing.T) {
+	app := setupIntegrationApp(t)
+
+	// 启动模拟 Turnstile 验证服务
+	turnstileSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+		ok := r.FormValue("secret") == "cf-secret-123" && r.FormValue("response") == "valid-cf-token"
+		_ = json.NewEncoder(w).Encode(map[string]any{"success": ok})
+	}))
+	defer turnstileSrv.Close()
+	restoreTurnstile := service.SetTurnstileVerifyURLForTest(turnstileSrv.URL)
+	defer restoreTurnstile()
+
+	adminLoginResp := reqJSON(t, app, http.MethodPost, "/api/auth/login", map[string]any{
+		"username": service.DefaultAdminUsername,
+		"password": service.DefaultAdminPassword,
+	}, "")
+	adminToken := decodeBody[auth.TokenResponse](t, adminLoginResp).Token
+
+	// 管理员切换为 Turnstile 模式并写入密钥
+	updSettings := reqJSON(t, app, http.MethodPut, "/api/admin/settings", map[string]any{
+		"siteTitle":          "QuestGlass",
+		"siteNotice":         "",
+		"allowRegistration":  true,
+		"captchaProvider":    "turnstile",
+		"turnstileSiteKey":   "cf-site-123",
+		"turnstileSecretKey": "cf-secret-123",
+	}, adminToken)
+	if updSettings.StatusCode != http.StatusOK {
+		t.Fatalf("update admin settings status: %d", updSettings.StatusCode)
+	}
+	adminCfg := decodeBody[admin.SettingsDTO](t, updSettings)
+	if adminCfg.CaptchaProvider != "turnstile" || !adminCfg.TurnstileSecretConfigured || adminCfg.TurnstileSecretKey != "" {
+		t.Fatalf("unexpected admin settings response: %+v", adminCfg)
+	}
+
+	// 公开配置接口绝不能泄露 Secret Key
+	pubCfgResp := reqJSON(t, app, http.MethodGet, "/api/public/site-config", nil, "")
+	rawPub, _ := io.ReadAll(pubCfgResp.Body)
+	pubCfgResp.Body.Close()
+	if strings.Contains(string(rawPub), "cf-secret-123") {
+		t.Fatalf("public config leaked turnstile secret key: %s", string(rawPub))
+	}
+	if !strings.Contains(string(rawPub), `"captchaProvider":"turnstile"`) || !strings.Contains(string(rawPub), `"turnstileSiteKey":"cf-site-123"`) {
+		t.Fatalf("unexpected public config: %s", string(rawPub))
+	}
+
+	// 伪造 Turnstile Token 注册应被拒绝，合法 Token 应通过
+	badReg := reqJSON(t, app, http.MethodPost, "/api/auth/register", map[string]any{
+		"username":       "cf_player",
+		"password":       "password123",
+		"turnstileToken": "bad-token",
+	}, "")
+	badReg.Body.Close()
+	if badReg.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on invalid turnstile token, got %d", badReg.StatusCode)
+	}
+
+	okReg := reqJSON(t, app, http.MethodPost, "/api/auth/register", map[string]any{
+		"username":       "cf_player",
+		"password":       "password123",
+		"turnstileToken": "valid-cf-token",
+	}, "")
+	okReg.Body.Close()
+	if okReg.StatusCode != http.StatusCreated {
+		t.Fatalf("expected 201 on valid turnstile token, got %d", okReg.StatusCode)
 	}
 }

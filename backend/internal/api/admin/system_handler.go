@@ -20,11 +20,15 @@ func GetSettings(ctx context.Context, _ *struct{}) (*SettingsOutput, error) {
 	if _, err := auth.RequireAdmin(ctx); err != nil {
 		return nil, err
 	}
+	configuredCaptcha, _, siteKey, secretKey := service.GetCaptchaConfig()
 	out := &SettingsOutput{}
 	out.Body = SettingsDTO{
-		SiteTitle:         service.GetSettingString(setting.KeySiteTitle, "QuestGlass · 琉璃路书"),
-		SiteNotice:        service.GetSettingString(setting.KeySiteNotice, ""),
-		AllowRegistration: service.IsRegistrationAllowed(),
+		SiteTitle:                 service.GetSettingString(setting.KeySiteTitle, "QuestGlass · 琉璃路书"),
+		SiteNotice:                service.GetSettingString(setting.KeySiteNotice, ""),
+		AllowRegistration:         service.IsRegistrationAllowed(),
+		CaptchaProvider:           configuredCaptcha,
+		TurnstileSiteKey:          siteKey,
+		TurnstileSecretConfigured: secretKey != "",
 	}
 	return out, nil
 }
@@ -43,6 +47,16 @@ func UpdateSettings(ctx context.Context, input *UpdateSettingsInput) (*SettingsO
 		regVal = "true"
 	}
 
+	captchaProvider := strings.ToLower(strings.TrimSpace(input.Body.CaptchaProvider))
+	if captchaProvider == "" {
+		captchaProvider, _, _, _ = service.GetCaptchaConfig()
+	}
+	switch captchaProvider {
+	case "builtin", "turnstile", "off":
+	default:
+		return nil, huma.Error422UnprocessableEntity("无效的人机验证模式")
+	}
+
 	if err := service.UpsertSetting(setting.KeySiteTitle, title); err != nil {
 		return nil, huma.Error500InternalServerError("保存站点标题失败")
 	}
@@ -51,6 +65,17 @@ func UpdateSettings(ctx context.Context, input *UpdateSettingsInput) (*SettingsO
 	}
 	if err := service.UpsertSetting(setting.KeyAllowRegistration, regVal); err != nil {
 		return nil, huma.Error500InternalServerError("保存注册开关失败")
+	}
+	if err := service.UpsertSetting(setting.KeyCaptchaProvider, captchaProvider); err != nil {
+		return nil, huma.Error500InternalServerError("保存人机验证模式失败")
+	}
+	if err := service.UpsertSetting(setting.KeyTurnstileSiteKey, strings.TrimSpace(input.Body.TurnstileSiteKey)); err != nil {
+		return nil, huma.Error500InternalServerError("保存 Turnstile Site Key 失败")
+	}
+	if secret := strings.TrimSpace(input.Body.TurnstileSecretKey); secret != "" {
+		if err := service.UpsertSetting(setting.KeyTurnstileSecretKey, secret); err != nil {
+			return nil, huma.Error500InternalServerError("保存 Turnstile Secret Key 失败")
+		}
 	}
 
 	return GetSettings(ctx, nil)

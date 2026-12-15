@@ -1,4 +1,10 @@
-import type { GameBundle, GameMetaBundle, GameSummary, SiteConfig, UserInfo } from "@/types/game";
+import type {
+  AdminSiteSettings,
+  GameBundle,
+  GameMetaBundle,
+  GameSummary,
+  UserInfo,
+} from "@/types/game";
 import { alovaInstance } from "./client";
 import { normalizeGameBundle } from "./public";
 
@@ -13,10 +19,10 @@ export type ResourceKind =
   | "eggs"
   | "guides";
 
-export const fetchAdminSettings = () => alovaInstance.Get<SiteConfig>("/admin/settings");
+export const fetchAdminSettings = () => alovaInstance.Get<AdminSiteSettings>("/admin/settings");
 
-export const updateAdminSettings = (payload: SiteConfig) =>
-  alovaInstance.Put<SiteConfig>("/admin/settings", payload);
+export const updateAdminSettings = (payload: AdminSiteSettings) =>
+  alovaInstance.Put<AdminSiteSettings>("/admin/settings", payload);
 
 export const fetchAdminUsers = () => alovaInstance.Get<{ users: UserInfo[] }>("/admin/users");
 

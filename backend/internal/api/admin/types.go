@@ -6,9 +6,13 @@ import (
 )
 
 type SettingsDTO struct {
-	SiteTitle         string `json:"siteTitle"`
-	SiteNotice        string `json:"siteNotice"`
-	AllowRegistration bool   `json:"allowRegistration"`
+	SiteTitle                 string `json:"siteTitle"`
+	SiteNotice                string `json:"siteNotice"`
+	AllowRegistration         bool   `json:"allowRegistration"`
+	CaptchaProvider           string `json:"captchaProvider" required:"false" enum:"builtin,turnstile,off"`
+	TurnstileSiteKey          string `json:"turnstileSiteKey" required:"false"`
+	TurnstileSecretKey        string `json:"turnstileSecretKey,omitempty" required:"false"`
+	TurnstileSecretConfigured bool   `json:"turnstileSecretConfigured" required:"false"`
 }
 
 type SettingsOutput struct {

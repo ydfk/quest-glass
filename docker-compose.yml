@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: questglass:latest
+    image: ${DOCKERHUB_USERNAME:-ydfk}/quest-glass:latest
     container_name: questglass
     restart: unless-stopped
     ports:
@@ -14,6 +14,8 @@ services:
       QUESTGLASS_JWT_SECRET: "replace-with-your-jwt-secret"
       QUESTGLASS_DB_DRIVER: "sqlite"
       QUESTGLASS_DB_PATH: "data/questglass.sqlite"
+      # 若前面挂了 Nginx / Cloudflare 反代，请配置受信任代理网段以正确解析客户端真实 IP
+      QUESTGLASS_TRUSTED_PROXIES: "127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
       # 留空时默认创建 admin / Admin@123456，强烈建议生产环境直接指定
       QUESTGLASS_ADMIN_USERNAME: "admin"
       QUESTGLASS_ADMIN_PASSWORD: "replace-with-strong-password"

@@ -276,10 +276,19 @@ export interface GameBundle {
   guides: GuideItem[];
 }
 
+export type CaptchaProvider = "builtin" | "turnstile" | "off";
+
 export interface SiteConfig {
   siteTitle: string;
   siteNotice: string;
   allowRegistration: boolean;
+  captchaProvider?: CaptchaProvider;
+  turnstileSiteKey?: string;
+}
+
+export interface AdminSiteSettings extends SiteConfig {
+  turnstileSecretKey?: string;
+  turnstileSecretConfigured?: boolean;
 }
 
 export interface UserInfo {

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { SiteConfig, UserInfo } from "@/types/game";
 import { getStoredToken, setStoredToken } from "@/lib/api/client";
-import { fetchProfile, loginUser, registerUser } from "@/lib/api/auth";
+import { fetchProfile, loginUser, registerUser, type AuthChallengePayload } from "@/lib/api/auth";
 import { fetchSiteConfig } from "@/lib/api/public";
 
 type AuthDialogMode = "login" | "register";
@@ -15,8 +15,13 @@ interface AuthState {
   passwordDialogOpen: boolean;
   bootstrap: () => Promise<void>;
   refreshSiteConfig: () => Promise<void>;
-  login: (username: string, password: string) => Promise<UserInfo>;
-  register: (username: string, password: string, displayName?: string) => Promise<void>;
+  login: (username: string, password: string, challenge?: AuthChallengePayload) => Promise<UserInfo>;
+  register: (
+    username: string,
+    password: string,
+    displayName?: string,
+    challenge?: AuthChallengePayload
+  ) => Promise<void>;
   logout: () => void;
   setUser: (user: UserInfo | null) => void;
   openAuthDialog: (mode?: AuthDialogMode) => void;
@@ -30,6 +35,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     siteTitle: "QuestGlass · 琉璃路书",
     siteNotice: "",
     allowRegistration: true,
+    captchaProvider: "builtin",
+    turnstileSiteKey: "",
   },
   initialized: false,
   authDialogOpen: false,
@@ -64,16 +71,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  async login(username, password) {
-    const res = await loginUser({ username, password });
+  async login(username, password, challenge) {
+    const res = await loginUser({ username, password, ...challenge });
     setStoredToken(res.token);
     set({ user: res.user, authDialogOpen: false });
     return res.user;
   },
 
-  async register(username, password, displayName) {
-    await registerUser({ username, password, displayName });
-    await get().login(username, password);
+  async register(username, password, displayName, challenge) {
+    await registerUser({ username, password, displayName, ...challenge });
+    const res = await loginUser({ username, password });
+    setStoredToken(res.token);
+    set({ user: res.user, authDialogOpen: false });
   },
 
   logout() {

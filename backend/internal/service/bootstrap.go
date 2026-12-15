@@ -44,7 +44,16 @@ func initDefaultSettings() error {
 	if err := ensureSettingExists(setting.KeySiteTitle, title); err != nil {
 		return err
 	}
-	return ensureSettingExists(setting.KeySiteNotice, "")
+	if err := ensureSettingExists(setting.KeySiteNotice, ""); err != nil {
+		return err
+	}
+	if err := ensureSettingExists(setting.KeyCaptchaProvider, "builtin"); err != nil {
+		return err
+	}
+	if err := ensureSettingExists(setting.KeyTurnstileSiteKey, ""); err != nil {
+		return err
+	}
+	return ensureSettingExists(setting.KeyTurnstileSecretKey, "")
 }
 
 func ensureSettingExists(key, defaultValue string) error {
@@ -142,7 +151,26 @@ func GetSettingString(key, fallback string) string {
 	return item.Value
 }
 
-// UpsertSetting 更新或写入系统设置项
+// GetCaptchaConfig 返回验证码配置：
+// configured 为后台配置值（builtin / turnstile / off），
+// effective 为实际生效值（当选 turnstile 但缺少密钥时自动安全回退为 builtin）
+func GetCaptchaConfig() (configured string, effective string, siteKey string, secretKey string) {
+	configured = strings.ToLower(strings.TrimSpace(GetSettingString(setting.KeyCaptchaProvider, "builtin")))
+	switch configured {
+	case "builtin", "turnstile", "off":
+	default:
+		configured = "builtin"
+	}
+
+	siteKey = strings.TrimSpace(GetSettingString(setting.KeyTurnstileSiteKey, ""))
+	secretKey = strings.TrimSpace(GetSettingString(setting.KeyTurnstileSecretKey, ""))
+
+	effective = configured
+	if effective == "turnstile" && (siteKey == "" || secretKey == "") {
+		effective = "builtin"
+	}
+	return configured, effective, siteKey, secretKey
+}
 func UpsertSetting(key, value string) error {
 	item := setting.SystemSetting{
 		Key:   key,

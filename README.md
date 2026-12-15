@@ -68,6 +68,7 @@ pnpm dev
 | `app.port` / `QUESTGLASS_PORT` | `25610` | HTTP 服务监听端口 |
 | `app.env` / `QUESTGLASS_ENV` | `development` | 运行环境（`development` / `production`） |
 | `app.serve_static` | `true` | 是否由后端直接托管内嵌的前端静态资源 |
+| `app.trusted_proxies` / `QUESTGLASS_TRUSTED_PROXIES` | 空 | 受信任反向代理 IP/CIDR（如 `127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16`） |
 | `jwt.secret` / `QUESTGLASS_JWT_SECRET` | 示例值 | JWT 签名密钥，生产环境务必更换为随机强密钥 |
 | `database.driver` / `QUESTGLASS_DB_DRIVER` | `sqlite` | 数据库驱动（`sqlite` / `postgres` / `mysql`） |
 | `database.path` / `QUESTGLASS_DB_PATH` | `data/questglass.sqlite` | SQLite 数据库文件路径 |
@@ -78,6 +79,14 @@ pnpm dev
 
 > [!IMPORTANT]
 > 若配置文件与环境变量均未指定管理员凭证且数据库中尚无管理员账号，系统首次启动时会自动创建默认管理员账号 `admin`（默认初始密码 `Admin@123456`）。**公网部署时请务必通过环境变量提前指定强密码，或在首次登录后点击右上角「账号与修改密码」立即更换密码。**
+
+### 防暴力破解与恶意注册说明
+
+系统内置以下多层账号安全防护，默认即启用：
+
+- **分级 IP 滑动窗口限流**：注册接口单 IP 10 分钟最多 5 次 / 24 小时最多 15 次；登录接口单 IP 5 分钟最多 15 次；修改密码 10 分钟最多 10 次。若部署在 Nginx / Caddy / Cloudflare 后方，请通过 `QUESTGLASS_TRUSTED_PROXIES` 配置反代网段以正确识别真实来源 IP。
+- **渐进式人机校验与失败锁定**：连续登录失败 3 次起自动要求完成人机验证；连续输错 5 次后临时锁定该账号 15 分钟。
+- **内置图形验证码 + Cloudflare Turnstile 后台切换**：默认开启零外部依赖的 4 位 SVG 图形验证码；可在 **管理后台 → 全局设置 → 安全防护与人机验证** 中切换为 `Cloudflare Turnstile`（填写 `Site Key` 与 `Secret Key`）或关闭验证码（仅保留限流与锁定），也可一键关闭公开注册。
 
 ## 部署方式
 
@@ -90,13 +99,29 @@ QUESTGLASS_JWT_SECRET=replace-with-your-jwt-secret
 QUESTGLASS_ADMIN_PASSWORD=replace-with-strong-password
 ```
 
-2. 构建并启动容器：
+2. 构建并启动容器（国内网络环境下如需加速，构建时可附加 `--build-arg GOPROXY=https://goproxy.cn,direct --build-arg APK_MIRROR=mirrors.aliyun.com`）：
 
 ```bash
 docker compose up -d --build
 ```
 
 3. 访问 `http://127.0.0.1:25610` 即可使用，数据与日志持久化在当前目录 `./data` 和 `./log`。
+
+### GitHub Actions 打 Tag 自动发布到 Docker Hub
+
+仓库已包含 [.github/workflows/docker-publish.yml](.github/workflows/docker-publish.yml)，推送 `v*` 标签后会自动执行前后端测试门禁并构建推送 `linux/amd64` 镜像到 `<DOCKERHUB_USERNAME>/quest-glass`：
+
+1. 在 GitHub 仓库进入 **Settings → Secrets and variables → Actions → Repository secrets**，新增两个密钥：
+   - `DOCKERHUB_USERNAME`：你的 Docker Hub 用户名（例如 `ydfk`）
+   - `DOCKERHUB_TOKEN`：在 Docker Hub **Account Settings → Personal access tokens** 创建的具备 Read & Write 权限的 Access Token
+2. 在本地打版本标签并推送：
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+流水线通过后会自动推送 `v1.0.0`、`1.0.0`、`1.0` 与 `latest` 标签镜像到 Docker Hub。
 
 ## 使用说明
 

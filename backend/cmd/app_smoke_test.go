@@ -61,12 +61,14 @@ func TestFullStackEmbeddedServerSmoke(t *testing.T) {
 		t.Fatalf("sql db: %v", err)
 	}
 	t.Cleanup(func() {
+		service.ResetAuthSecurityForTest()
 		_ = sqlDB.Close()
 		config.Current = prevCfg
 		db.DB = prevDB
 	})
 	db.DB = gormDB
 
+	service.ResetAuthSecurityForTest()
 	seed.RegisterGameModels()
 	if err := service.BootstrapSystem(); err != nil {
 		t.Fatalf("bootstrap system: %v", err)

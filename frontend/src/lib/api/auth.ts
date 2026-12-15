@@ -6,11 +6,27 @@ export interface LoginResponse {
   user: UserInfo;
 }
 
-export const registerUser = (payload: { username: string; displayName?: string; password: string }) =>
-  alovaInstance.Post<UserInfo>("/auth/register", payload);
+export interface CaptchaChallenge {
+  id: string;
+  imageDataUrl: string;
+  expiresInSeconds: number;
+}
 
-export const loginUser = (payload: { username: string; password: string }) =>
-  alovaInstance.Post<LoginResponse>("/auth/login", payload);
+export interface AuthChallengePayload {
+  captchaId?: string;
+  captchaCode?: string;
+  turnstileToken?: string;
+}
+
+export const fetchAuthCaptcha = () => alovaInstance.Get<CaptchaChallenge>("/auth/captcha");
+
+export const registerUser = (
+  payload: { username: string; displayName?: string; password: string } & AuthChallengePayload
+) => alovaInstance.Post<UserInfo>("/auth/register", payload);
+
+export const loginUser = (
+  payload: { username: string; password: string } & AuthChallengePayload
+) => alovaInstance.Post<LoginResponse>("/auth/login", payload);
 
 export const fetchProfile = () => alovaInstance.Get<UserInfo>("/auth/profile");
 

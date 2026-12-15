@@ -8,13 +8,22 @@ import (
 
 func RegisterRoutes(api huma.API) {
 	huma.Register(api, huma.Operation{
+		OperationID: "get-auth-captcha",
+		Method:      http.MethodGet,
+		Path:        "/api/auth/captcha",
+		Summary:     "获取内置图形验证码",
+		Tags:        []string{"认证"},
+		Errors:      []int{http.StatusTooManyRequests, http.StatusInternalServerError},
+	}, GetCaptcha)
+
+	huma.Register(api, huma.Operation{
 		OperationID:   "register-user",
 		Method:        http.MethodPost,
 		Path:          "/api/auth/register",
 		Summary:       "注册用户",
 		Tags:          []string{"认证"},
 		DefaultStatus: http.StatusCreated,
-		Errors:        []int{http.StatusForbidden, http.StatusConflict, http.StatusUnprocessableEntity, http.StatusInternalServerError},
+		Errors:        []int{http.StatusBadRequest, http.StatusForbidden, http.StatusConflict, http.StatusUnprocessableEntity, http.StatusTooManyRequests, http.StatusInternalServerError},
 	}, Register)
 
 	huma.Register(api, huma.Operation{
@@ -23,7 +32,7 @@ func RegisterRoutes(api huma.API) {
 		Path:        "/api/auth/login",
 		Summary:     "用户登录",
 		Tags:        []string{"认证"},
-		Errors:      []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusInternalServerError},
+		Errors:      []int{http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusTooManyRequests, http.StatusInternalServerError},
 	}, Login)
 
 	huma.Register(api, huma.Operation{

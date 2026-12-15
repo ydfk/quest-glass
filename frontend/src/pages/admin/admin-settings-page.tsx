@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,20 +8,49 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchAdminSettings, updateAdminSettings } from "@/lib/api/admin";
 import { useAuthStore } from "@/store/auth-store";
-import type { SiteConfig } from "@/types/game";
+import type { AdminSiteSettings, CaptchaProvider } from "@/types/game";
+
+const CAPTCHA_OPTIONS: Array<{ value: CaptchaProvider; title: string; desc: string }> = [
+  {
+    value: "builtin",
+    title: "内置图形验证码（推荐，零外部依赖）",
+    desc: "本地生成一次性 4 位 SVG 验证码，适合内网或直连部署。",
+  },
+  {
+    value: "turnstile",
+    title: "Cloudflare Turnstile（外网无感验证）",
+    desc: "需填写下方 Site Key 与 Secret Key；未填完整时自动回退为内置验证码。",
+  },
+  {
+    value: "off",
+    title: "关闭验证码（仅保留限流与登录锁定）",
+    desc: "不弹窗校验，仅依靠 IP 滑动限流与连续输错锁定进行防护。",
+  },
+];
 
 export function AdminSettingsPage() {
   const { refreshSiteConfig } = useAuthStore();
-  const [form, setForm] = useState<SiteConfig>({
+  const [form, setForm] = useState<AdminSiteSettings>({
     siteTitle: "QuestGlass · 琉璃路书",
     siteNotice: "",
     allowRegistration: true,
+    captchaProvider: "builtin",
+    turnstileSiteKey: "",
+    turnstileSecretKey: "",
+    turnstileSecretConfigured: false,
   });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetchAdminSettings()
-      .then((res) => setForm(res))
+      .then((res) =>
+        setForm({
+          ...res,
+          captchaProvider: res.captchaProvider || "builtin",
+          turnstileSiteKey: res.turnstileSiteKey || "",
+          turnstileSecretKey: "",
+        })
+      )
       .catch(() => toast.error("读取站点配置失败"));
   }, []);
 
@@ -28,8 +58,14 @@ export function AdminSettingsPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      const updated = await updateAdminSettings(form);
-      setForm(updated);
+      const updated = await updateAdminSettings({
+        ...form,
+        turnstileSecretKey: form.turnstileSecretKey?.trim() || "",
+      });
+      setForm({
+        ...updated,
+        turnstileSecretKey: "",
+      });
       await refreshSiteConfig();
       toast.success("站点设置已保存并立即生效");
     } catch {
@@ -43,7 +79,9 @@ export function AdminSettingsPage() {
     <form onSubmit={handleSubmit} className="glass-panel max-w-2xl space-y-5 rounded-3xl p-5 sm:p-6">
       <div>
         <h1 className="text-xl font-bold text-white">站点全局设置</h1>
-        <p className="text-xs text-slate-400">控制站点名称、大厅公告横幅与是否允许访客公开注册</p>
+        <p className="text-xs text-[var(--qg-muted)]">
+          控制站点名称、大厅公告横幅、注册开关及防暴力破解 / 防恶意注册策略
+        </p>
       </div>
 
       <div className="space-y-1.5">
@@ -74,11 +112,81 @@ export function AdminSettingsPage() {
         />
         <div>
           <div className="font-medium text-white">允许公开注册新玩家账号</div>
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-[var(--qg-muted)]">
             关闭后，新访客仅可使用游客临时勾选或由管理员账号登录
           </div>
         </div>
       </label>
+
+      {/* 安全与防恶意注册配置 */}
+      <div className="space-y-3 rounded-2xl border border-[var(--qg-border)] bg-black/20 p-4">
+        <div className="flex items-start gap-2.5">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--qg-primary)]" />
+          <div className="space-y-0.5">
+            <h2 className="text-sm font-semibold text-white">安全防护与人机验证</h2>
+            <p className="text-xs text-[var(--qg-muted)]">
+              系统默认始终开启：同 IP 限流（10 分钟 5 次注册 / 5 分钟 15 次登录）、连续失败 3 次触发人机校验、连续失败 5 次锁定账号 15 分钟。
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2 pt-1">
+          <Label className="text-xs text-slate-300">人机验证方式</Label>
+          <div className="grid gap-2">
+            {CAPTCHA_OPTIONS.map((opt) => {
+              const checked = (form.captchaProvider || "builtin") === opt.value;
+              return (
+                <label
+                  key={opt.value}
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition ${
+                    checked
+                      ? "border-[var(--qg-primary)] bg-[color-mix(in_srgb,var(--qg-primary)_10%,transparent)]"
+                      : "border-[var(--qg-border)] bg-black/20 hover:bg-white/5"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="captchaProvider"
+                    value={opt.value}
+                    checked={checked}
+                    onChange={() => setForm((f) => ({ ...f, captchaProvider: opt.value }))}
+                    className="mt-1 accent-[var(--qg-primary)]"
+                  />
+                  <div>
+                    <div className="text-xs font-semibold text-white">{opt.title}</div>
+                    <div className="text-[11px] text-[var(--qg-muted)]">{opt.desc}</div>
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Cloudflare Turnstile 密钥配置（预留，可随时切换启用） */}
+        <div className="grid gap-3 pt-1 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label className="text-xs text-slate-300">Cloudflare Turnstile Site Key</Label>
+            <Input
+              value={form.turnstileSiteKey || ""}
+              onChange={(e) => setForm((f) => ({ ...f, turnstileSiteKey: e.target.value }))}
+              placeholder="0x4AAAAAAA..."
+              className="glass-input font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs text-slate-300">
+              Turnstile Secret Key（{form.turnstileSecretConfigured ? "已配置" : "未配置"}）
+            </Label>
+            <Input
+              type="password"
+              value={form.turnstileSecretKey || ""}
+              onChange={(e) => setForm((f) => ({ ...f, turnstileSecretKey: e.target.value }))}
+              placeholder={form.turnstileSecretConfigured ? "留空则保留当前已存密钥" : "输入 Secret Key"}
+              className="glass-input font-mono text-xs"
+            />
+          </div>
+        </div>
+      </div>
 
       <Button type="submit" disabled={saving}>
         {saving ? "保存中..." : "保存设置"}

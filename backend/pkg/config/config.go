@@ -19,9 +19,10 @@ type Config struct {
 }
 
 type AppConfig struct {
-	Port        string `mapstructure:"port"`
-	Env         string `mapstructure:"env"`
-	ServeStatic bool   `mapstructure:"serve_static"`
+	Port           string `mapstructure:"port"`
+	Env            string `mapstructure:"env"`
+	ServeStatic    bool   `mapstructure:"serve_static"`
+	TrustedProxies string `mapstructure:"trusted_proxies"`
 }
 
 type JwtConfig struct {
@@ -111,6 +112,9 @@ func applyEnvOverrides(cfg *Config) {
 	}
 	if v := strings.TrimSpace(os.Getenv("QUESTGLASS_ENV")); v != "" {
 		cfg.App.Env = v
+	}
+	if v := strings.TrimSpace(os.Getenv("QUESTGLASS_TRUSTED_PROXIES")); v != "" {
+		cfg.App.TrustedProxies = v
 	}
 	if v := strings.TrimSpace(os.Getenv("QUESTGLASS_JWT_SECRET")); v != "" {
 		cfg.Jwt.Secret = v

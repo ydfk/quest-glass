@@ -13,9 +13,12 @@ type RegisterInput struct {
 }
 
 type RegisterRequest struct {
-	Username    string `json:"username" minLength:"2" maxLength:"64" example:"link" doc:"用户名"`
-	DisplayName string `json:"displayName,omitempty" maxLength:"64" example:"海拉鲁旅人" doc:"显示昵称"`
-	Password    string `json:"password" minLength:"6" maxLength:"72" example:"change-me" doc:"密码"`
+	Username       string `json:"username" minLength:"3" maxLength:"32" example:"link" doc:"用户名"`
+	DisplayName    string `json:"displayName,omitempty" maxLength:"64" example:"海拉鲁旅人" doc:"显示昵称"`
+	Password       string `json:"password" minLength:"6" maxLength:"72" example:"change-me" doc:"密码"`
+	CaptchaID      string `json:"captchaId,omitempty" doc:"内置图形验证码 ID"`
+	CaptchaCode    string `json:"captchaCode,omitempty" doc:"内置图形验证码答案"`
+	TurnstileToken string `json:"turnstileToken,omitempty" doc:"Cloudflare Turnstile 验证令牌"`
 }
 
 type CredentialsInput struct {
@@ -23,8 +26,19 @@ type CredentialsInput struct {
 }
 
 type Credentials struct {
-	Username string `json:"username" minLength:"1" maxLength:"64" example:"admin" doc:"用户名"`
-	Password string `json:"password" minLength:"6" maxLength:"72" example:"Admin@123456" doc:"密码"`
+	Username       string `json:"username" minLength:"1" maxLength:"64" example:"admin" doc:"用户名"`
+	Password       string `json:"password" minLength:"6" maxLength:"72" example:"Admin@123456" doc:"密码"`
+	CaptchaID      string `json:"captchaId,omitempty" doc:"内置图形验证码 ID"`
+	CaptchaCode    string `json:"captchaCode,omitempty" doc:"内置图形验证码答案"`
+	TurnstileToken string `json:"turnstileToken,omitempty" doc:"Cloudflare Turnstile 验证令牌"`
+}
+
+type CaptchaOutput struct {
+	Body struct {
+		ID               string `json:"id" doc:"验证码 ID"`
+		ImageDataURL     string `json:"imageDataUrl" doc:"SVG Base64 图片 DataURL"`
+		ExpiresInSeconds int    `json:"expiresInSeconds" doc:"有效时间（秒）"`
+	}
 }
 
 type UpdateProfileInput struct {

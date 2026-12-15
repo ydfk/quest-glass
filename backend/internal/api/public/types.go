@@ -6,6 +6,8 @@ type SiteConfigResponse struct {
 	SiteTitle         string `json:"siteTitle"`
 	SiteNotice        string `json:"siteNotice"`
 	AllowRegistration bool   `json:"allowRegistration"`
+	CaptchaProvider   string `json:"captchaProvider"`
+	TurnstileSiteKey  string `json:"turnstileSiteKey"`
 }
 
 type SiteConfigOutput struct {

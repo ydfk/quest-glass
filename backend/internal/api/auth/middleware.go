@@ -7,6 +7,7 @@ import (
 
 	model "questglass/internal/model/user"
 	"questglass/internal/service"
+	"questglass/pkg/config"
 	"questglass/pkg/db"
 	"questglass/pkg/logger"
 
@@ -17,9 +18,19 @@ const BearerAuthScheme = "bearerAuth"
 
 type userIDContextKey struct{}
 type userContextKey struct{}
+type clientIPContextKey struct{}
 
 func NewAuthMiddleware(api huma.API) func(huma.Context, func(huma.Context)) {
 	return func(ctx huma.Context, next func(huma.Context)) {
+		clientIP := service.ResolveClientIP(
+			ctx.RemoteAddr(),
+			ctx.Header("CF-Connecting-IP"),
+			ctx.Header("X-Forwarded-For"),
+			ctx.Header("X-Real-IP"),
+			config.Current.App.TrustedProxies,
+		)
+		ctx = huma.WithValue(ctx, clientIPContextKey{}, clientIP)
+
 		if !requiresBearerAuth(ctx.Operation()) {
 			// 非强制认证接口：若客户端携带合法 Token，也尝试解析用户以支持管理员预览草稿等场景
 			if token := bearerToken(ctx.Header("Authorization")); token != "" {
@@ -86,6 +97,15 @@ func bearerToken(header string) string {
 func UserIDFromContext(ctx context.Context) (string, bool) {
 	userID, ok := ctx.Value(userIDContextKey{}).(string)
 	return userID, ok && userID != ""
+}
+
+// ClientIPFromContext 获取经过受信任代理校验后的客户端真实 IP
+func ClientIPFromContext(ctx context.Context) string {
+	ip, ok := ctx.Value(clientIPContextKey{}).(string)
+	if !ok || ip == "" {
+		return "127.0.0.1"
+	}
+	return ip
 }
 
 func CurrentUser(ctx context.Context) (model.User, bool) {

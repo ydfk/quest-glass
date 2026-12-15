@@ -1,0 +1,17 @@
+.git
+.github
+.vscode
+.idea
+*.exe
+*.sqlite
+*.db
+backend/data
+backend/log
+backend/tmp
+backend/questglass
+backend/main
+backend/config/*.local.yaml
+frontend/node_modules
+frontend/dist
+frontend/.env.local
+frontend/.env.*.local

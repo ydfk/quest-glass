@@ -2,7 +2,7 @@
 FROM node:22-alpine AS frontend-builder
 
 WORKDIR /app/frontend
-RUN corepack enable
+RUN npm install -g pnpm@11.8.0
 
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
@@ -13,12 +13,14 @@ RUN pnpm build
 # 阶段二：嵌入前端产物并编译 Go 单二进制
 FROM golang:1.25-alpine AS backend-builder
 
-ARG GOPROXY=https://goproxy.cn,direct
-ARG APK_MIRROR=mirrors.aliyun.com
+ARG GOPROXY=https://proxy.golang.org,direct
+ARG APK_MIRROR=dl-cdn.alpinelinux.org
 ENV GOPROXY=$GOPROXY
 
 WORKDIR /app/backend
-RUN sed -i "s/dl-cdn.alpinelinux.org/${APK_MIRROR}/g" /etc/apk/repositories && \
+RUN if [ "$APK_MIRROR" != "dl-cdn.alpinelinux.org" ]; then \
+      sed -i "s/dl-cdn.alpinelinux.org/${APK_MIRROR}/g" /etc/apk/repositories; \
+    fi && \
     apk add --no-cache build-base
 
 COPY backend/go.mod backend/go.sum ./
@@ -32,8 +34,14 @@ RUN CGO_ENABLED=1 GOOS=linux go build -trimpath -ldflags="-s -w" -o questglass .
 # 阶段三：精简运行镜像
 FROM alpine:3.23
 
-ARG APK_MIRROR=mirrors.aliyun.com
-RUN sed -i "s/dl-cdn.alpinelinux.org/${APK_MIRROR}/g" /etc/apk/repositories && \
+LABEL org.opencontainers.image.title="QuestGlass" \
+      org.opencontainers.image.description="QuestGlass（琉璃路书）- 多游戏任务路线、全收集与奖杯进度平台" \
+      org.opencontainers.image.source="https://github.com/ydfk/quest-glass"
+
+ARG APK_MIRROR=dl-cdn.alpinelinux.org
+RUN if [ "$APK_MIRROR" != "dl-cdn.alpinelinux.org" ]; then \
+      sed -i "s/dl-cdn.alpinelinux.org/${APK_MIRROR}/g" /etc/apk/repositories; \
+    fi && \
     apk --no-cache add ca-certificates tzdata && \
     cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && \
     echo "Asia/Shanghai" > /etc/timezone && \
@@ -48,5 +56,8 @@ RUN mkdir -p /app/data /app/log && chown -R appuser:appgroup /app
 
 USER appuser
 EXPOSE 25610
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:25610/api/public/site-config >/dev/null || exit 1
 
 CMD ["./questglass"]

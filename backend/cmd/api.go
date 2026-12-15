@@ -56,6 +56,9 @@ func registerAPIRoutes(humaAPI huma.API) {
 }
 
 func api() {
+	if config.IsProduction && config.Current.Jwt.Secret == "change-this-jwt-secret-in-production" {
+		logger.Warn("检测到生产环境仍在使用默认 JWT Secret，请尽快通过 QUESTGLASS_JWT_SECRET 环境变量修改！")
+	}
 	app := newServerApp()
 	logger.Info("QuestGlass 服务正在启动: http://127.0.0.1:%v", config.Current.App.Port)
 	logger.Info("OpenAPI 文档地址: http://127.0.0.1:%v/docs", config.Current.App.Port)

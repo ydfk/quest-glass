@@ -49,11 +49,17 @@ func setupTestApp(t *testing.T) *fiber.App {
 	closeSQLDB(t, gormDB)
 	db.DB = gormDB
 
+	service.ResetAuthSecurityForTest()
 	if err := service.BootstrapSystem(); err != nil {
 		t.Fatalf("bootstrap system: %v", err)
 	}
+	// 默认基础测试关闭验证码，专门的安全测试会显式开启并核验
+	if err := service.UpsertSetting(setting.KeyCaptchaProvider, "off"); err != nil {
+		t.Fatalf("disable captcha for base tests: %v", err)
+	}
 
 	t.Cleanup(func() {
+		service.ResetAuthSecurityForTest()
 		config.Current = prevConfig
 		db.DB = prevDB
 	})
@@ -238,6 +244,7 @@ func TestOpenAPI31AndDocs(t *testing.T) {
 	}
 	for _, expected := range []string{
 		"openapi: 3.1.0",
+		"/api/auth/captcha:",
 		"/api/auth/register:",
 		"/api/auth/login:",
 		"/api/auth/profile:",
@@ -253,5 +260,173 @@ func TestOpenAPI31AndDocs(t *testing.T) {
 	defer docsResp.Body.Close()
 	if docsResp.StatusCode != http.StatusOK {
 		t.Fatalf("docs status: %d", docsResp.StatusCode)
+	}
+}
+
+func TestBuiltinCaptchaRegisterAndReplayPrevention(t *testing.T) {
+	app := setupTestApp(t)
+	if err := service.UpsertSetting(setting.KeyCaptchaProvider, "builtin"); err != nil {
+		t.Fatalf("enable builtin captcha: %v", err)
+	}
+
+	// 1. 缺少验证码注册应返回 400
+	missingResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/register", fiber.Map{
+		"username": "bob_cap",
+		"password": "password123",
+	}, nil)
+	missingResp.Body.Close()
+	if missingResp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 without captcha, got %d", missingResp.StatusCode)
+	}
+
+	// 2. 获取图形验证码，输错一次后立即销毁防重放
+	capResp := doJSONRequest(t, app, http.MethodGet, "/api/auth/captcha", nil, nil)
+	if capResp.StatusCode != http.StatusOK {
+		t.Fatalf("get captcha status: %d", capResp.StatusCode)
+	}
+	capData := decodeJSON[struct {
+		ID           string `json:"id"`
+		ImageDataURL string `json:"imageDataUrl"`
+	}](t, capResp)
+	if capData.ID == "" || !strings.HasPrefix(capData.ImageDataURL, "data:image/svg+xml;base64,") {
+		t.Fatalf("unexpected captcha payload: %+v", capData)
+	}
+	answer, ok := service.PeekCaptchaAnswerForTest(capData.ID)
+	if !ok {
+		t.Fatal("expected captcha answer in memory")
+	}
+
+	wrongResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/register", fiber.Map{
+		"username":    "bob_cap",
+		"password":    "password123",
+		"captchaId":   capData.ID,
+		"captchaCode": "ZZZZ",
+	}, nil)
+	wrongResp.Body.Close()
+	if wrongResp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 for wrong captcha, got %d", wrongResp.StatusCode)
+	}
+
+	// 重用同一 ID（即使这次传对答案）也必须失败
+	replayResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/register", fiber.Map{
+		"username":    "bob_cap",
+		"password":    "password123",
+		"captchaId":   capData.ID,
+		"captchaCode": answer,
+	}, nil)
+	replayResp.Body.Close()
+	if replayResp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on replayed captcha id, got %d", replayResp.StatusCode)
+	}
+
+	// 3. 重新获取验证码并正确提交应注册成功
+	capResp2 := doJSONRequest(t, app, http.MethodGet, "/api/auth/captcha", nil, nil)
+	capData2 := decodeJSON[struct {
+		ID string `json:"id"`
+	}](t, capResp2)
+	answer2, _ := service.PeekCaptchaAnswerForTest(capData2.ID)
+	okResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/register", fiber.Map{
+		"username":    "bob_cap",
+		"password":    "password123",
+		"captchaId":   capData2.ID,
+		"captchaCode": strings.ToLower(answer2),
+	}, nil)
+	okResp.Body.Close()
+	if okResp.StatusCode != http.StatusCreated {
+		t.Fatalf("expected 201 with valid captcha, got %d", okResp.StatusCode)
+	}
+}
+
+func TestLoginProgressiveCaptchaAndLockout(t *testing.T) {
+	app := setupTestApp(t)
+	if err := service.UpsertSetting(setting.KeyCaptchaProvider, "builtin"); err != nil {
+		t.Fatalf("enable builtin captcha: %v", err)
+	}
+
+	// 连续输错 3 次密码
+	for i := range 3 {
+		r := doJSONRequest(t, app, http.MethodPost, "/api/auth/login", fiber.Map{
+			"username": service.DefaultAdminUsername,
+			"password": "WrongPassword!",
+		}, nil)
+		r.Body.Close()
+		if r.StatusCode != http.StatusUnauthorized {
+			t.Fatalf("attempt %d expected 401, got %d", i+1, r.StatusCode)
+		}
+	}
+
+	// 第 4 次即使传正确密码但不带验证码，也必须先拦截要求人机验证
+	needCapResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/login", fiber.Map{
+		"username": service.DefaultAdminUsername,
+		"password": service.DefaultAdminPassword,
+	}, nil)
+	needCapResp.Body.Close()
+	if needCapResp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 requiring captcha after 3 failures, got %d", needCapResp.StatusCode)
+	}
+
+	// 再输错 2 次（带正确验证码）达到 5 次阈值后账号应被锁定 429
+	for i := range 2 {
+		cResp := doJSONRequest(t, app, http.MethodGet, "/api/auth/captcha", nil, nil)
+		cData := decodeJSON[struct {
+			ID string `json:"id"`
+		}](t, cResp)
+		ans, _ := service.PeekCaptchaAnswerForTest(cData.ID)
+
+		r := doJSONRequest(t, app, http.MethodPost, "/api/auth/login", fiber.Map{
+			"username":    service.DefaultAdminUsername,
+			"password":    "WrongPassword!",
+			"captchaId":   cData.ID,
+			"captchaCode": ans,
+		}, nil)
+		r.Body.Close()
+		if i == 0 && r.StatusCode != http.StatusUnauthorized {
+			t.Fatalf("4th failure expected 401, got %d", r.StatusCode)
+		}
+		if i == 1 && r.StatusCode != http.StatusTooManyRequests {
+			t.Fatalf("5th failure expected 429 lockout, got %d", r.StatusCode)
+		}
+	}
+
+	// 锁定期内即使带正确密码与验证码仍被拦截
+	cResp := doJSONRequest(t, app, http.MethodGet, "/api/auth/captcha", nil, nil)
+	cData := decodeJSON[struct {
+		ID string `json:"id"`
+	}](t, cResp)
+	ans, _ := service.PeekCaptchaAnswerForTest(cData.ID)
+	lockedResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/login", fiber.Map{
+		"username":    service.DefaultAdminUsername,
+		"password":    service.DefaultAdminPassword,
+		"captchaId":   cData.ID,
+		"captchaCode": ans,
+	}, nil)
+	lockedResp.Body.Close()
+	if lockedResp.StatusCode != http.StatusTooManyRequests {
+		t.Fatalf("expected 429 while locked, got %d", lockedResp.StatusCode)
+	}
+}
+
+func TestRegisterRateLimitReturns429(t *testing.T) {
+	app := setupTestApp(t)
+
+	for i := range 5 {
+		resp := doJSONRequest(t, app, http.MethodPost, "/api/auth/register", fiber.Map{
+			"username": "user_" + string(rune('a'+i)) + "_01",
+			"password": "password123",
+		}, nil)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusCreated {
+			t.Fatalf("register %d expected 201, got %d", i+1, resp.StatusCode)
+		}
+	}
+
+	// 第 6 次同 IP 注册应触发 10 分钟 5 次限流返回 429
+	limitedResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/register", fiber.Map{
+		"username": "user_f_01",
+		"password": "password123",
+	}, nil)
+	limitedResp.Body.Close()
+	if limitedResp.StatusCode != http.StatusTooManyRequests {
+		t.Fatalf("expected 429 on 6th register, got %d", limitedResp.StatusCode)
 	}
 }
