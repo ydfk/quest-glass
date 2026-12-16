@@ -34,6 +34,7 @@ export function AdminSettingsPage() {
     siteTitle: "QuestGlass · 琉璃路书",
     siteNotice: "",
     allowRegistration: true,
+    allowUserCustomInput: false,
     captchaProvider: "builtin",
     turnstileSiteKey: "",
     turnstileSecretKey: "",
@@ -114,6 +115,19 @@ export function AdminSettingsPage() {
           <div className="font-medium text-white">允许公开注册新玩家账号</div>
           <div className="text-xs text-[var(--qg-muted)]">
             关闭后，新访客仅可使用游客临时勾选或由管理员账号登录
+          </div>
+        </div>
+      </label>
+
+      <label className="glass-subtle flex cursor-pointer items-center gap-2.5 rounded-2xl p-3.5 text-sm text-slate-200">
+        <Checkbox
+          checked={Boolean(form.allowUserCustomInput)}
+          onCheckedChange={(v) => setForm((f) => ({ ...f, allowUserCustomInput: Boolean(v) }))}
+        />
+        <div>
+          <div className="font-medium text-white">允许玩家手动输入自定义内容</div>
+          <div className="text-xs text-[var(--qg-muted)]">
+            默认关闭（防止恶意文本写入）。开启后，前台将开放章节个人笔记、自定义玩家昵称与存档槽自定义命名
           </div>
         </div>
       </label>

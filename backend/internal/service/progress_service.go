@@ -3,6 +3,7 @@ package service
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 
 	gameModel "questglass/internal/model/game"
@@ -131,9 +132,12 @@ func CreateSlot(userID uuid.UUID, slug string, slotName string, setActive bool, 
 	if err != nil {
 		return SaveSlotDTO{}, err
 	}
+	allowCustom := IsUserCustomInputAllowed()
 	name := strings.TrimSpace(slotName)
-	if name == "" {
-		name = "新存档"
+	if !allowCustom || name == "" {
+		var count int64
+		db.DB.Model(&progressModel.UserSaveSlot{}).Where("user_id = ? AND game_id = ?", userID, g.Id).Count(&count)
+		name = fmt.Sprintf("存档 %d", count+1)
 	}
 
 	progJSON := extractDefaultProgressJSON(g.RuleMetaJSON)
@@ -141,7 +145,7 @@ func CreateSlot(userID uuid.UUID, slug string, slotName string, setActive bool, 
 		progJSON = marshalJSONString(progressData, progJSON)
 	}
 	notesJSON := "{}"
-	if notes != nil {
+	if allowCustom && notes != nil {
 		notesJSON = marshalJSONString(notes, "{}")
 	}
 
@@ -188,7 +192,7 @@ func UpdateSlotMeta(userID uuid.UUID, slug string, slotID uuid.UUID, slotName *s
 			}
 			slot.IsActive = true
 		}
-		if slotName != nil && strings.TrimSpace(*slotName) != "" {
+		if IsUserCustomInputAllowed() && slotName != nil && strings.TrimSpace(*slotName) != "" {
 			slot.SlotName = strings.TrimSpace(*slotName)
 		}
 		return tx.Save(&slot).Error
@@ -223,15 +227,17 @@ func DeleteSlot(userID uuid.UUID, slug string, slotID uuid.UUID) error {
 // SaveSlotState 带 revision 乐观锁保存玩家勾选进度与章节笔记
 func SaveSlotState(userID uuid.UUID, slug string, slotID uuid.UUID, expectedRevision int, progressData map[string]any, notes map[string]string) (SaveSlotDTO, error) {
 	progJSON := marshalJSONString(progressData, "{}")
-	notesJSON := marshalJSONString(notes, "{}")
+	updates := map[string]any{
+		"progress_json": progJSON,
+		"revision":      expectedRevision + 1,
+	}
+	if IsUserCustomInputAllowed() {
+		updates["notes_json"] = marshalJSONString(notes, "{}")
+	}
 
 	res := db.DB.Model(&progressModel.UserSaveSlot{}).
 		Where("id = ? AND user_id = ? AND game_slug = ? AND revision = ?", slotID, userID, slug, expectedRevision).
-		Updates(map[string]any{
-			"progress_json": progJSON,
-			"notes_json":    notesJSON,
-			"revision":      expectedRevision + 1,
-		})
+		Updates(updates)
 	if res.Error != nil {
 		return SaveSlotDTO{}, res.Error
 	}

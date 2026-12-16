@@ -15,7 +15,8 @@ import { changePassword, updateProfile } from "@/lib/api/auth";
 import { useAuthStore } from "@/store/auth-store";
 
 export function AccountDialog() {
-  const { user, passwordDialogOpen, setPasswordDialogOpen, setUser } = useAuthStore();
+  const { user, siteConfig, passwordDialogOpen, setPasswordDialogOpen, setUser } = useAuthStore();
+  const allowCustomInput = Boolean(siteConfig.allowUserCustomInput);
   const [displayName, setDisplayName] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -71,27 +72,31 @@ export function AccountDialog() {
         <DialogHeader>
           <DialogTitle>账号与安全设置</DialogTitle>
           <DialogDescription className="text-slate-400">
-            修改显示昵称或更新登录密码。默认管理员首次登录后建议立即改密。
+            {allowCustomInput
+              ? "修改显示昵称或更新登录密码。默认管理员首次登录后建议立即改密。"
+              : "更新登录密码。默认管理员首次登录后建议立即改密。"}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSaveProfile} className="space-y-3 border-b border-white/10 pb-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="acc-display">玩家昵称</Label>
-            <div className="flex gap-2">
-              <Input
-                id="acc-display"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                className="glass-input"
-                required
-              />
-              <Button type="submit" variant="secondary" disabled={savingProfile}>
-                {savingProfile ? "保存中" : "保存昵称"}
-              </Button>
+        {allowCustomInput && (
+          <form onSubmit={handleSaveProfile} className="space-y-3 border-b border-white/10 pb-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="acc-display">玩家昵称</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="acc-display"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  className="glass-input"
+                  required
+                />
+                <Button type="submit" variant="secondary" disabled={savingProfile}>
+                  {savingProfile ? "保存中" : "保存昵称"}
+                </Button>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        )}
 
         <form onSubmit={handleChangePassword} className="space-y-3 pt-1">
           <div className="space-y-1.5">

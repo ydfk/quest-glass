@@ -3,11 +3,12 @@ package public
 import "questglass/internal/service"
 
 type SiteConfigResponse struct {
-	SiteTitle         string `json:"siteTitle"`
-	SiteNotice        string `json:"siteNotice"`
-	AllowRegistration bool   `json:"allowRegistration"`
-	CaptchaProvider   string `json:"captchaProvider"`
-	TurnstileSiteKey  string `json:"turnstileSiteKey"`
+	SiteTitle            string `json:"siteTitle"`
+	SiteNotice           string `json:"siteNotice"`
+	AllowRegistration    bool   `json:"allowRegistration"`
+	AllowUserCustomInput bool   `json:"allowUserCustomInput"`
+	CaptchaProvider      string `json:"captchaProvider"`
+	TurnstileSiteKey     string `json:"turnstileSiteKey"`
 }
 
 type SiteConfigOutput struct {

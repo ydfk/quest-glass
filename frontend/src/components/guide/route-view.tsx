@@ -62,7 +62,7 @@ export function RouteView({
   onOpenDetail,
   onOpenCollectionsTab,
 }: RouteViewProps) {
-  const { user, openAuthDialog } = useAuthStore();
+  const { user, siteConfig, openAuthDialog } = useAuthStore();
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
   const [gtaTopic, setGtaTopic] = useState<"story" | "side" | "point" | "limited">("story");
   const [storySegment, setStorySegment] = useState(0);
@@ -949,36 +949,38 @@ export function RouteView({
           </section>
         )}
 
-        {/* 章节个人笔记（登录用户云端保存，游客显示锁定引导） */}
-        <section className="glass-panel relative overflow-hidden rounded-3xl p-5 sm:p-6">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Sparkles className="h-4 w-4" style={{ color: "var(--qg-primary)" }} />
-              <span>{chapter.title} · 个人笔记</span>
-            </h3>
-            {user && <span className="text-[11px] text-slate-400">自动防抖同步至云端</span>}
-          </div>
-
-          {user ? (
-            <Textarea
-              value={notes[chapter.key] || ""}
-              onChange={(e) => onNoteChange(chapter.key, e.target.value)}
-              placeholder="记下想回访的位置、手动存档槽位或探索线索..."
-              rows={3}
-              className="glass-input resize-y text-sm"
-            />
-          ) : (
-            <div className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-white/15 bg-black/25 px-4 py-6 text-center">
-              <Lock className="h-5 w-5 text-slate-400" />
-              <p className="text-xs text-slate-300">
-                章节个人笔记需登录后保存并跨设备同步
-              </p>
-              <Button size="sm" variant="secondary" onClick={() => openAuthDialog("login")}>
-                登录以记录笔记
-              </Button>
+        {/* 章节个人笔记（需管理员在全局设置开启后才展示） */}
+        {Boolean(siteConfig.allowUserCustomInput) && (
+          <section className="glass-panel relative overflow-hidden rounded-3xl p-5 sm:p-6">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+                <Sparkles className="h-4 w-4" style={{ color: "var(--qg-primary)" }} />
+                <span>{chapter.title} · 个人笔记</span>
+              </h3>
+              {user && <span className="text-[11px] text-slate-400">自动防抖同步至云端</span>}
             </div>
-          )}
-        </section>
+
+            {user ? (
+              <Textarea
+                value={notes[chapter.key] || ""}
+                onChange={(e) => onNoteChange(chapter.key, e.target.value)}
+                placeholder="记下想回访的位置、手动存档槽位或探索线索..."
+                rows={3}
+                className="glass-input resize-y text-sm"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-white/15 bg-black/25 px-4 py-6 text-center">
+                <Lock className="h-5 w-5 text-slate-400" />
+                <p className="text-xs text-slate-300">
+                  章节个人笔记需登录后保存并跨设备同步
+                </p>
+                <Button size="sm" variant="secondary" onClick={() => openAuthDialog("login")}>
+                  登录以记录笔记
+                </Button>
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );

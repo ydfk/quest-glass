@@ -26,6 +26,7 @@ func GetSettings(ctx context.Context, _ *struct{}) (*SettingsOutput, error) {
 		SiteTitle:                 service.GetSettingString(setting.KeySiteTitle, "QuestGlass · 琉璃路书"),
 		SiteNotice:                service.GetSettingString(setting.KeySiteNotice, ""),
 		AllowRegistration:         service.IsRegistrationAllowed(),
+		AllowUserCustomInput:      service.IsUserCustomInputAllowed(),
 		CaptchaProvider:           configuredCaptcha,
 		TurnstileSiteKey:          siteKey,
 		TurnstileSecretConfigured: secretKey != "",
@@ -46,6 +47,10 @@ func UpdateSettings(ctx context.Context, input *UpdateSettingsInput) (*SettingsO
 	if input.Body.AllowRegistration {
 		regVal = "true"
 	}
+	customInputVal := "false"
+	if input.Body.AllowUserCustomInput {
+		customInputVal = "true"
+	}
 
 	captchaProvider := strings.ToLower(strings.TrimSpace(input.Body.CaptchaProvider))
 	if captchaProvider == "" {
@@ -65,6 +70,9 @@ func UpdateSettings(ctx context.Context, input *UpdateSettingsInput) (*SettingsO
 	}
 	if err := service.UpsertSetting(setting.KeyAllowRegistration, regVal); err != nil {
 		return nil, huma.Error500InternalServerError("保存注册开关失败")
+	}
+	if err := service.UpsertSetting(setting.KeyAllowUserCustomInput, customInputVal); err != nil {
+		return nil, huma.Error500InternalServerError("保存自定义输入开关失败")
 	}
 	if err := service.UpsertSetting(setting.KeyCaptchaProvider, captchaProvider); err != nil {
 		return nil, huma.Error500InternalServerError("保存人机验证模式失败")

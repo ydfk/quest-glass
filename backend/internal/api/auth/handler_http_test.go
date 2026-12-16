@@ -182,6 +182,9 @@ func TestRegistrationSwitchBlocksPublicRegister(t *testing.T) {
 
 func TestAuthFlowRegisterLoginProfile(t *testing.T) {
 	app := setupTestApp(t)
+	if err := service.UpsertSetting(setting.KeyAllowUserCustomInput, "true"); err != nil {
+		t.Fatalf("enable custom input: %v", err)
+	}
 
 	registerResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/register", fiber.Map{
 		"username":    "alice",
@@ -428,5 +431,40 @@ func TestRegisterRateLimitReturns429(t *testing.T) {
 	limitedResp.Body.Close()
 	if limitedResp.StatusCode != http.StatusTooManyRequests {
 		t.Fatalf("expected 429 on 6th register, got %d", limitedResp.StatusCode)
+	}
+}
+
+func TestUserCustomInputDisabledByDefault(t *testing.T) {
+	app := setupTestApp(t)
+
+	// 默认关闭自定义输入时，注册传入 displayName 应被忽略并回退为 username
+	regResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/register", fiber.Map{
+		"username":    "link_custom_test",
+		"displayName": "违规自定义昵称",
+		"password":    "pass123",
+	}, nil)
+	if regResp.StatusCode != http.StatusCreated {
+		t.Fatalf("register status: %d", regResp.StatusCode)
+	}
+	u := decodeJSON[UserResponse](t, regResp)
+	if u.DisplayName != "link_custom_test" {
+		t.Fatalf("expected displayName fallback to username when disabled, got %q", u.DisplayName)
+	}
+
+	loginResp := doJSONRequest(t, app, http.MethodPost, "/api/auth/login", fiber.Map{
+		"username": "link_custom_test",
+		"password": "pass123",
+	}, nil)
+	tok := decodeJSON[TokenResponse](t, loginResp).Token
+
+	// 默认关闭时 PATCH /api/auth/profile 应返回 403
+	patchResp := doJSONRequest(t, app, http.MethodPatch, "/api/auth/profile", fiber.Map{
+		"displayName": "新昵称",
+	}, map[string]string{
+		"Authorization": "Bearer " + tok,
+	})
+	patchResp.Body.Close()
+	if patchResp.StatusCode != http.StatusForbidden {
+		t.Fatalf("expected 403 when custom input disabled, got %d", patchResp.StatusCode)
 	}
 }

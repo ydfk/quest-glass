@@ -36,6 +36,9 @@ func initDefaultSettings() error {
 	if err := ensureSettingExists(setting.KeyAllowRegistration, defaultReg); err != nil {
 		return err
 	}
+	if err := ensureSettingExists(setting.KeyAllowUserCustomInput, "false"); err != nil {
+		return err
+	}
 
 	title := strings.TrimSpace(config.Current.Site.Title)
 	if title == "" {
@@ -137,6 +140,18 @@ func IsRegistrationAllowed() bool {
 		return true
 	}
 	return !strings.EqualFold(strings.TrimSpace(item.Value), "false")
+}
+
+// IsUserCustomInputAllowed 判断是否允许玩家手动输入自定义内容（个人笔记/自定义昵称/自定义存档名），默认关闭
+func IsUserCustomInputAllowed() bool {
+	if db.DB == nil {
+		return false
+	}
+	var item setting.SystemSetting
+	if err := db.DB.First(&item, "key = ?", setting.KeyAllowUserCustomInput).Error; err != nil {
+		return false
+	}
+	return strings.EqualFold(strings.TrimSpace(item.Value), "true")
 }
 
 // GetSettingString 读取系统设置字符串

@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { SaveSlotDTO } from "@/lib/api/progress";
+import { useAuthStore } from "@/store/auth-store";
 
 interface SlotManagerDialogProps {
   open: boolean;
@@ -32,14 +33,17 @@ export function SlotManagerDialog({
   onRename,
   onDelete,
 }: SlotManagerDialogProps) {
+  const { siteConfig } = useAuthStore();
+  const allowCustomInput = Boolean(siteConfig.allowUserCustomInput);
   const [newName, setNewName] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
-    if (!newName.trim()) return;
-    await onCreate(newName.trim());
+    const targetName = allowCustomInput ? newName.trim() : `存档 ${slots.length + 1}`;
+    if (!targetName) return;
+    await onCreate(targetName);
     setNewName("");
   }
 
@@ -112,17 +116,19 @@ export function SlotManagerDialog({
                         切换
                       </Button>
                     )}
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-slate-300"
-                      onClick={() => {
-                        setEditingId(slot.id);
-                        setEditName(slot.slotName);
-                      }}
-                    >
-                      <Edit3 className="h-3.5 w-3.5" />
-                    </Button>
+                    {allowCustomInput && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 text-slate-300"
+                        onClick={() => {
+                          setEditingId(slot.id);
+                          setEditName(slot.slotName);
+                        }}
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
                     {slots.length > 1 && (
                       <Button
                         size="icon"
@@ -141,15 +147,17 @@ export function SlotManagerDialog({
         </div>
 
         <form onSubmit={handleCreate} className="mt-2 flex gap-2 border-t border-white/10 pt-3">
-          <Input
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="新存档名称，例如：二周目白金 / 100% 速通"
-            className="glass-input"
-          />
-          <Button type="submit" className="shrink-0 gap-1.5">
+          {allowCustomInput && (
+            <Input
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="新存档名称，例如：二周目白金 / 100% 速通"
+              className="glass-input"
+            />
+          )}
+          <Button type="submit" className={allowCustomInput ? "shrink-0 gap-1.5" : "w-full gap-1.5"}>
             <Plus className="h-4 w-4" />
-            新建存档
+            {allowCustomInput ? "新建存档" : `新建存档（存档 ${slots.length + 1}）`}
           </Button>
         </form>
       </DialogContent>

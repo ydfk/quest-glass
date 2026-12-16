@@ -9,6 +9,7 @@ type SettingsDTO struct {
 	SiteTitle                 string `json:"siteTitle"`
 	SiteNotice                string `json:"siteNotice"`
 	AllowRegistration         bool   `json:"allowRegistration"`
+	AllowUserCustomInput      bool   `json:"allowUserCustomInput" required:"false"`
 	CaptchaProvider           string `json:"captchaProvider" required:"false" enum:"builtin,turnstile,off"`
 	TurnstileSiteKey          string `json:"turnstileSiteKey" required:"false"`
 	TurnstileSecretKey        string `json:"turnstileSecretKey,omitempty" required:"false"`

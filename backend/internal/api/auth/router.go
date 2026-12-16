@@ -56,7 +56,7 @@ func RegisterRoutes(api huma.API) {
 		Security: []map[string][]string{
 			{BearerAuthScheme: {}},
 		},
-		Errors: []int{http.StatusUnauthorized, http.StatusUnprocessableEntity, http.StatusInternalServerError},
+		Errors: []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusInternalServerError},
 	}, UpdateProfile)
 
 	huma.Register(api, huma.Operation{

@@ -35,6 +35,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     siteTitle: "QuestGlass · 琉璃路书",
     siteNotice: "",
     allowRegistration: true,
+    allowUserCustomInput: false,
     captchaProvider: "builtin",
     turnstileSiteKey: "",
   },

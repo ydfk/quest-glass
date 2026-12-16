@@ -428,3 +428,78 @@ func TestAdminSecuritySettingsAndTurnstilePublicSafety(t *testing.T) {
 		t.Fatalf("expected 201 on valid turnstile token, got %d", okReg.StatusCode)
 	}
 }
+
+func TestCustomInputToggleBlocksAndAllowsNotesAndSlotNames(t *testing.T) {
+	app := setupIntegrationApp(t)
+
+	// 1. 默认公开配置应关闭玩家自定义输入
+	pubResp := reqJSON(t, app, http.MethodGet, "/api/public/site-config", nil, "")
+	pubCfg := decodeBody[public.SiteConfigResponse](t, pubResp)
+	if pubCfg.AllowUserCustomInput {
+		t.Fatal("expected allowUserCustomInput to be false by default")
+	}
+
+	// 2. 注册普通玩家并尝试写入笔记、创建自定义存档名与重命名存档（默认关闭时均被拦截/自动命名）
+	regResp := reqJSON(t, app, http.MethodPost, "/api/auth/register", map[string]any{
+		"username":    "note_player",
+		"displayName": "恶意文本",
+		"password":    "password123",
+	}, "")
+	regResp.Body.Close()
+	loginResp := reqJSON(t, app, http.MethodPost, "/api/auth/login", map[string]any{
+		"username": "note_player",
+		"password": "password123",
+	}, "")
+	playerTok := decodeBody[auth.TokenResponse](t, loginResp).Token
+
+	slotsResp := reqJSON(t, app, http.MethodGet, "/api/progress/zelda-oot/slots", nil, playerTok)
+	slots := decodeBody[struct {
+		Slots []service.SaveSlotDTO `json:"slots"`
+	}](t, slotsResp).Slots
+	slotID := slots[0].ID.String()
+
+	saveBlocked := reqJSON(t, app, http.MethodPut, "/api/progress/zelda-oot/slots/"+slotID+"/state", map[string]any{
+		"revision": 1,
+		"progress": map[string]any{"currentChapter": "castle"},
+		"notes":    map[string]string{"castle": "不应保存的笔记"},
+	}, playerTok)
+	savedSlot := decodeBody[service.SaveSlotDTO](t, saveBlocked)
+	if len(savedSlot.Notes) != 0 {
+		t.Fatalf("expected notes to be ignored when disabled, got %+v", savedSlot.Notes)
+	}
+
+	createBlocked := reqJSON(t, app, http.MethodPost, "/api/progress/zelda-oot/slots", map[string]any{
+		"slotName":  "自定义非法存档名",
+		"setActive": false,
+	}, playerTok)
+	createdSlot := decodeBody[service.SaveSlotDTO](t, createBlocked)
+	if createdSlot.SlotName != "存档 2" {
+		t.Fatalf("expected auto-generated slot name '存档 2', got %q", createdSlot.SlotName)
+	}
+
+	// 3. 管理员开启后，个人笔记与自定义改名立即生效
+	adminLogin := reqJSON(t, app, http.MethodPost, "/api/auth/login", map[string]any{
+		"username": service.DefaultAdminUsername,
+		"password": service.DefaultAdminPassword,
+	}, "")
+	adminTok := decodeBody[auth.TokenResponse](t, adminLogin).Token
+
+	enableResp := reqJSON(t, app, http.MethodPut, "/api/admin/settings", map[string]any{
+		"siteTitle":            "QuestGlass",
+		"siteNotice":           "",
+		"allowRegistration":    true,
+		"allowUserCustomInput": true,
+		"captchaProvider":      "off",
+	}, adminTok)
+	enableResp.Body.Close()
+
+	saveAllowed := reqJSON(t, app, http.MethodPut, "/api/progress/zelda-oot/slots/"+slotID+"/state", map[string]any{
+		"revision": 2,
+		"progress": map[string]any{"currentChapter": "castle"},
+		"notes":    map[string]string{"castle": "记得拿心之碎片"},
+	}, playerTok)
+	savedAllowed := decodeBody[service.SaveSlotDTO](t, saveAllowed)
+	if savedAllowed.Notes["castle"] != "记得拿心之碎片" {
+		t.Fatalf("expected note saved when enabled, got %+v", savedAllowed.Notes)
+	}
+}

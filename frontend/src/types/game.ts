@@ -282,6 +282,7 @@ export interface SiteConfig {
   siteTitle: string;
   siteNotice: string;
   allowRegistration: boolean;
+  allowUserCustomInput?: boolean;
   captchaProvider?: CaptchaProvider;
   turnstileSiteKey?: string;
 }

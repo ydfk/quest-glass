@@ -15,11 +15,12 @@ func GetSiteConfig(_ context.Context, _ *struct{}) (*SiteConfigOutput, error) {
 	_, effectiveCaptcha, siteKey, _ := service.GetCaptchaConfig()
 	out := &SiteConfigOutput{}
 	out.Body = SiteConfigResponse{
-		SiteTitle:         service.GetSettingString(setting.KeySiteTitle, "QuestGlass · 琉璃路书"),
-		SiteNotice:        service.GetSettingString(setting.KeySiteNotice, ""),
-		AllowRegistration: service.IsRegistrationAllowed(),
-		CaptchaProvider:   effectiveCaptcha,
-		TurnstileSiteKey:  siteKey,
+		SiteTitle:            service.GetSettingString(setting.KeySiteTitle, "QuestGlass · 琉璃路书"),
+		SiteNotice:           service.GetSettingString(setting.KeySiteNotice, ""),
+		AllowRegistration:    service.IsRegistrationAllowed(),
+		AllowUserCustomInput: service.IsUserCustomInputAllowed(),
+		CaptchaProvider:      effectiveCaptcha,
+		TurnstileSiteKey:     siteKey,
 	}
 	return out, nil
 }

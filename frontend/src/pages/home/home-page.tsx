@@ -111,7 +111,11 @@ export function HomePage() {
                   className="inline-flex items-center gap-1 text-[var(--qg-primary)] transition hover:underline"
                 >
                   <HardDrive className="h-3.5 w-3.5" />
-                  <span>本地临时保存 · 登录后同步云端与笔记</span>
+                  <span>
+                    {siteConfig.allowUserCustomInput
+                      ? "本地临时保存 · 登录后同步云端与笔记"
+                      : "本地临时保存 · 登录后同步云端进度"}
+                  </span>
                 </button>
               )}
             </div>

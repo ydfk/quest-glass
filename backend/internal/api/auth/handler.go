@@ -68,9 +68,11 @@ func Register(ctx context.Context, input *RegisterInput) (*UserOutput, error) {
 		return nil, huma.Error500InternalServerError("密码加密失败")
 	}
 
-	displayName := strings.TrimSpace(input.Body.DisplayName)
-	if displayName == "" {
-		displayName = username
+	displayName := username
+	if service.IsUserCustomInputAllowed() {
+		if trimmed := strings.TrimSpace(input.Body.DisplayName); trimmed != "" {
+			displayName = trimmed
+		}
 	}
 
 	u := model.User{
@@ -171,6 +173,9 @@ func Profile(ctx context.Context, _ *struct{}) (*UserOutput, error) {
 }
 
 func UpdateProfile(ctx context.Context, input *UpdateProfileInput) (*UserOutput, error) {
+	if !service.IsUserCustomInputAllowed() {
+		return nil, huma.Error403Forbidden("当前站点暂未开放自定义昵称修改")
+	}
 	u, err := RequireUser(ctx)
 	if err != nil {
 		return nil, err

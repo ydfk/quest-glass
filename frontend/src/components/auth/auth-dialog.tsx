@@ -40,6 +40,7 @@ export function AuthDialog() {
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const isRegister = authDialogMode === "register" && siteConfig.allowRegistration;
+  const allowCustomInput = Boolean(siteConfig.allowUserCustomInput);
   const provider = siteConfig.captchaProvider || "builtin";
   const showCaptcha = provider !== "off" && (isRegister || loginRequiresCaptcha);
 
@@ -97,7 +98,12 @@ export function AuthDialog() {
     setSubmitting(true);
     try {
       if (isRegister) {
-        await register(username.trim(), password, displayName.trim() || undefined, challenge);
+        await register(
+          username.trim(),
+          password,
+          allowCustomInput ? displayName.trim() || undefined : undefined,
+          challenge
+        );
         toast.success("注册并登录成功，云端存档同步已开启");
       } else {
         const user = await login(username.trim(), password, challenge);
@@ -140,8 +146,12 @@ export function AuthDialog() {
           </DialogTitle>
           <DialogDescription className="text-[var(--qg-muted)]">
             {isRegister
-              ? "创建账号后，即可跨设备云端同步进度、保存章节笔记并管理多周目存档槽。"
-              : "登录后自动解锁云端多端同步、章节个人笔记及多周目存档管理。"}
+              ? allowCustomInput
+                ? "创建账号后，即可跨设备云端同步进度、保存章节笔记并管理多周目存档槽。"
+                : "创建账号后，即可跨设备云端同步进度并管理多周目存档槽。"
+              : allowCustomInput
+                ? "登录后自动解锁云端多端同步、章节个人笔记及多周目存档管理。"
+                : "登录后自动解锁云端多端进度同步及多周目存档管理。"}
           </DialogDescription>
         </DialogHeader>
 
@@ -163,7 +173,7 @@ export function AuthDialog() {
             />
           </div>
 
-          {isRegister && (
+          {isRegister && allowCustomInput && (
             <div className="space-y-1.5">
               <Label htmlFor="auth-display" className="text-slate-200">
                 玩家昵称（可选）
