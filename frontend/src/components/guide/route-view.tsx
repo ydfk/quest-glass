@@ -2,9 +2,11 @@ import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   Award,
+  Ban,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Eye,
   Lock,
   Sparkles,
 } from "lucide-react";
@@ -18,6 +20,12 @@ import type {
 } from "@/types/game";
 import type { GameNotesMap, GameProgressState } from "@/features/progress/types";
 import type { createRuleEvaluator } from "@/features/rule-engine/evaluate";
+import {
+  getCollectibleTypeMeta,
+  getTaskLinkedItems,
+  type LinkedProgressItem,
+  type SpoilerContext,
+} from "@/features/rule-engine/spoiler";
 import type { GuideDetailData } from "./detail-drawer";
 import { useAuthStore } from "@/store/auth-store";
 
@@ -31,6 +39,9 @@ interface RouteViewProps {
   onToggleTask: (task: TaskItem, checked: boolean) => void;
   onToggleCollectible: (entry: CollectibleItem, checked: boolean) => void;
   onToggleEgg: (progressKey: string, checked: boolean) => void;
+  onToggleLinkedItem: (item: LinkedProgressItem, checked: boolean) => void;
+  spoilerCtx: SpoilerContext;
+  onToggleSpoilerFree: (enabled: boolean) => void;
   onAdvanceStage: () => void;
   onUnpassStage: (chapterKey: string) => void;
   onNoteChange: (chapterKey: string, content: string) => void;
@@ -56,6 +67,9 @@ export function RouteView({
   onToggleTask,
   onToggleCollectible,
   onToggleEgg,
+  onToggleLinkedItem,
+  spoilerCtx,
+  onToggleSpoilerFree,
   onAdvanceStage,
   onUnpassStage,
   onNoteChange,
@@ -64,6 +78,7 @@ export function RouteView({
 }: RouteViewProps) {
   const { user, siteConfig, openAuthDialog } = useAuthStore();
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
+  const [revealedEndings, setRevealedEndings] = useState<Record<string, boolean>>({});
   const [gtaTopic, setGtaTopic] = useState<"story" | "side" | "point" | "limited">("story");
   const [storySegment, setStorySegment] = useState(0);
   const [showCompletedFold, setShowCompletedFold] = useState(false);
@@ -152,6 +167,17 @@ export function RouteView({
     [bundle.eggs, chapter?.key]
   );
 
+  // 本章影响结局的任务与不可逆节点
+  const endingTasks = useMemo(
+    () => chapterTasks.filter((t) => t.rulePayload?.affectsEnding),
+    [chapterTasks]
+  );
+  const irreversibleTasks = useMemo(
+    () => chapterTasks.filter((t) => t.rulePayload?.isIrreversible),
+    [chapterTasks]
+  );
+  const missableSideTasks = useMemo(() => sideTasks.filter((t) => t.isMissable), [sideTasks]);
+
   const toggleHint = (key: string) =>
     setOpenHints((prev) => ({ ...prev, [key]: !prev[key] }));
 
@@ -162,12 +188,23 @@ export function RouteView({
     const period = task.rulePayload?.period;
     const alert = task.rulePayload?.preCheckAlert;
     const trophyKeys = task.rulePayload?.relatedTrophyKeys || [];
+    const autoGrant = new Set(task.rulePayload?.autoGrantTrophyKeys || []);
+    const strangerGroup = task.rulePayload?.strangerGroup;
+    const affectsEnding = Boolean(task.rulePayload?.affectsEnding);
+    const isIrreversible = Boolean(task.rulePayload?.isIrreversible);
+    const linkedEggs = (task.rulePayload?.linkedEggKeys || [])
+      .map((ek) => bundle.eggs.find((e) => e.key === ek || e.progressKey === ek))
+      .filter((e): e is NonNullable<typeof e> => Boolean(e));
+    const linkedItems = !evaluator.isOcarina ? getTaskLinkedItems(bundle, progress, task) : [];
     const hintOpen = Boolean(openHints[task.key]);
+    const endingRevealed = !spoilerCtx.enabled || Boolean(revealedEndings[task.key]);
 
     return (
       <div
         key={task.key}
-        className={`glass-card rounded-2xl p-3.5 transition ${done ? "opacity-75" : ""}`}
+        className={`glass-card rounded-2xl p-3.5 transition ${done ? "opacity-75" : ""} ${
+          isIrreversible ? "border-rose-400/40 bg-rose-950/20" : ""
+        }`}
       >
         <div className="flex items-start justify-between gap-3">
           <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
@@ -184,9 +221,30 @@ export function RouteView({
                 >
                   {task.title}
                 </span>
+                {isIrreversible && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/45 bg-rose-500/25 px-2 py-0.5 text-[10px] font-semibold text-rose-100">
+                    <Ban className="h-2.5 w-2.5" />
+                    不可逆节点
+                  </span>
+                )}
                 {task.isMissable && (
                   <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-medium text-amber-200">
                     易错过
+                  </span>
+                )}
+                {affectsEnding && (
+                  <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-medium text-rose-200">
+                    影响结局
+                  </span>
+                )}
+                {strangerGroup === "character" && (
+                  <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] text-sky-200">
+                    角色支线
+                  </span>
+                )}
+                {strangerGroup && strangerGroup !== "character" && (
+                  <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] text-violet-200">
+                    陌生人线
                   </span>
                 )}
                 {period && PERIOD_LABEL[period] && (
@@ -208,6 +266,11 @@ export function RouteView({
               {task.introduction && (
                 <p className="text-xs text-slate-400">{task.introduction}</p>
               )}
+              {isIrreversible && task.rulePayload?.irreversibleNote && (
+                <p className="rounded-lg border border-rose-400/25 bg-rose-500/10 px-2.5 py-1 text-[11px] leading-relaxed text-rose-200">
+                  不可逆警示：{task.rulePayload.irreversibleNote}
+                </p>
+              )}
             </div>
           </label>
 
@@ -221,6 +284,8 @@ export function RouteView({
                     title: alert.label,
                     subtitle: task.title,
                     text: alert.detail,
+                    linkedKeys: alert.points,
+                    linkedTitle: "本节点关联条目（可直接在此勾选）",
                   })
                 }
                 className="h-7 gap-1 rounded-full bg-amber-500/15 px-2.5 text-[11px] text-amber-200 hover:bg-amber-500/25"
@@ -242,16 +307,49 @@ export function RouteView({
                       title: trophy.title,
                       subtitle: `奖杯 · ${trophy.groupLabel || trophy.groupKey || ""}`,
                       text: trophy.hint,
+                      liveCheck: {
+                        kind: "trophy",
+                        key: trophy.key,
+                        label: "已获得此奖杯（勾后联动关联进度）",
+                      },
                       links: trophy.sourceUrl ? [{ label: "参考攻略", url: trophy.sourceUrl }] : [],
                     })
                   }
                   className="h-7 gap-1 rounded-full bg-fuchsia-500/15 px-2.5 text-[11px] text-fuchsia-200 hover:bg-fuchsia-500/25"
                 >
                   <Award className="h-3 w-3" />
-                  <span>{trophy.title}</span>
+                  <span>{autoGrant.has(tk) ? `必得·${trophy.title}` : trophy.title}</span>
                 </Button>
               );
             })}
+            {linkedEggs.map((egg) => (
+              <Button
+                key={egg.key}
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  onOpenDetail({
+                    title: egg.title,
+                    subtitle: `联动彩蛋 · ${egg.region || ""}`,
+                    fields: [
+                      { label: "触发与解法", value: egg.trigger || "" },
+                      { label: "奖励", value: egg.reward || "" },
+                      { label: "获取时机", value: egg.deadline || "" },
+                    ],
+                    liveCheck: {
+                      kind: "egg",
+                      key: egg.progressKey || egg.key,
+                      label: "已完成此彩蛋（同步更新关联项）",
+                    },
+                    links: egg.sources || [],
+                  })
+                }
+                className="h-7 gap-1 rounded-full bg-emerald-500/15 px-2.5 text-[11px] text-emerald-200 hover:bg-emerald-500/25"
+              >
+                <Sparkles className="h-3 w-3" />
+                <span>{egg.title}</span>
+              </Button>
+            ))}
             {task.hint && (
               <Button
                 size="sm"
@@ -265,9 +363,58 @@ export function RouteView({
           </div>
         </div>
 
+        {/* 关联防漏条目快捷勾选栏：无需跳转页面即可直接核对勾选 */}
+        {linkedItems.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-white/8 pt-2.5">
+            <span className="text-[11px] font-medium text-amber-200/90">关联条目（可直接勾选）：</span>
+            {linkedItems.map((item) => (
+              <label
+                key={`${item.kind}-${item.key}`}
+                title={item.hint || item.title}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
+                  item.checked
+                    ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
+                    : "border-white/15 bg-black/30 text-slate-200 hover:border-amber-300/40"
+                }`}
+              >
+                <Checkbox
+                  checked={item.checked}
+                  onCheckedChange={(v) => onToggleLinkedItem(item, Boolean(v))}
+                  className="h-3.5 w-3.5"
+                />
+                <span className={`rounded px-1.5 py-0.2 text-[10px] ${item.badgeClass}`}>
+                  {item.typeLabel}
+                </span>
+                <span className={item.checked ? "line-through opacity-75" : ""}>{item.title}</span>
+              </label>
+            ))}
+          </div>
+        )}
+
         {hintOpen && task.hint && (
           <div className="mt-2.5 rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-xs leading-relaxed text-slate-200">
-            {task.hint}
+            <span className="whitespace-pre-line">{task.hint}</span>
+            {task.rulePayload?.endingNote && (
+              <div className="mt-2 rounded-lg border border-rose-400/25 bg-rose-500/10 px-2.5 py-1.5">
+                {endingRevealed ? (
+                  <span className="text-rose-200">结局影响：{task.rulePayload.endingNote}</span>
+                ) : (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-rose-200">含结局分歧剧透说明，防剧透模式已遮蔽</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedEndings((prev) => ({ ...prev, [task.key]: true }))
+                      }
+                      className="inline-flex items-center gap-1 rounded-full bg-rose-500/25 px-2 py-0.5 text-[11px] font-medium text-rose-100 hover:bg-rose-500/35"
+                    >
+                      <Eye className="h-3 w-3" />
+                      点击揭晓
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             {task.sourceUrl && (
               <a
                 href={task.sourceUrl}
@@ -289,6 +436,8 @@ export function RouteView({
     const implied = evaluator.isOcarina && entry.abilityKey ? evaluator.gearImplied(entry.abilityKey) : false;
     const hintOpen = Boolean(openHints[`col-${entry.key}`]);
     const cat = bundle.categories.find((c) => c.key === entry.categoryKey);
+    const typeMeta = getCollectibleTypeMeta(bundle, entry);
+    const area = bundle.areas.find((a) => a.key === entry.areaKey);
     const sameAreaKind = bundle.collectibles.filter(
       (c) => c.areaKey === entry.areaKey && c.categoryKey === entry.categoryKey
     );
@@ -311,11 +460,19 @@ export function RouteView({
               onCheckedChange={(v) => onToggleCollectible(entry, Boolean(v))}
               className="mt-0.5"
             />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className={`text-sm ${done ? "line-through text-slate-400" : "text-slate-100"}`}>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${typeMeta.badgeClass}`}>
+                  {typeMeta.label}
+                </span>
+                <span className={`text-sm font-medium ${done ? "line-through text-slate-400" : "text-slate-100"}`}>
                   {displayTitle}
                 </span>
+                {area && !evaluator.isOcarina && (
+                  <span className="rounded-full bg-white/8 px-2 py-0.5 text-[10px] text-slate-300">
+                    {area.title}
+                  </span>
+                )}
                 {entry.period && PERIOD_LABEL[entry.period] && (
                   <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] text-indigo-200">
                     {PERIOD_LABEL[entry.period]}
@@ -335,9 +492,12 @@ export function RouteView({
               {entry.englishTitle && (
                 <p className="text-[11px] text-slate-400">{entry.englishTitle}</p>
               )}
+              {entry.hint && !evaluator.isOcarina && (
+                <p className="text-xs leading-relaxed text-slate-300">{entry.hint}</p>
+              )}
             </div>
           </label>
-          {entry.hint && (
+          {entry.hint && evaluator.isOcarina && (
             <Button
               size="sm"
               variant="ghost"
@@ -348,7 +508,7 @@ export function RouteView({
             </Button>
           )}
         </div>
-        {hintOpen && entry.hint && (
+        {hintOpen && entry.hint && evaluator.isOcarina && (
           <p className="mt-2 rounded-xl bg-black/25 px-3 py-2 text-xs leading-relaxed text-slate-200">
             {entry.hint}
           </p>
@@ -390,6 +550,7 @@ export function RouteView({
         <nav className="subtle-scroll max-h-[65vh] space-y-1.5 overflow-y-auto pr-1.5">
           {mainChapters.map((item, idx) => {
             const visible = evaluator.chapterVisible(item);
+            const spoilerLocked = !evaluator.isOcarina && spoilerCtx.isChapterSpoilerLocked(item.key);
             const active = item.key === chapter.key;
             const itemPassed = progress.passedChapters.includes(item.key);
             const readyCount = evaluator.isOcarina
@@ -409,12 +570,21 @@ export function RouteView({
                 <button
                   type="button"
                   disabled={!visible}
-                  onClick={() => onSelectChapter(item.key)}
+                  onClick={() => {
+                    if (spoilerLocked) {
+                      if (!window.confirm(`「${item.title}」尚未推进到，切过去将解除该章的防剧透隐藏，确认前往？`)) {
+                        return;
+                      }
+                    }
+                    onSelectChapter(item.key);
+                  }}
                   className={`flex w-full items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left text-xs transition ${
                     active
                       ? "font-semibold text-white"
                       : visible
-                        ? "border-transparent text-slate-300 hover:bg-white/6 hover:text-white"
+                        ? spoilerLocked
+                          ? "border-transparent text-slate-400 opacity-75 hover:bg-white/5 hover:text-slate-200"
+                          : "border-transparent text-slate-300 hover:bg-white/6 hover:text-white"
                         : "cursor-not-allowed border-transparent text-[var(--qg-muted)] opacity-45"
                   }`}
                   style={
@@ -446,9 +616,11 @@ export function RouteView({
                               }
                       }
                     >
-                      {itemPassed ? "✓" : idx + 1}
+                      {itemPassed ? "✓" : spoilerLocked ? <Lock className="h-2.5 w-2.5" /> : idx + 1}
                     </span>
-                    <span className="truncate">{visible ? item.title : "待解锁"}</span>
+                    <span className="truncate">
+                      {!visible ? "待解锁" : spoilerLocked ? `${item.title} · 防剧透` : item.title}
+                    </span>
                   </span>
                   {visible && evaluator.isOcarina && readyCount > 0 && (
                     <span
@@ -568,6 +740,18 @@ export function RouteView({
             </>
           )}
         </nav>
+        {!evaluator.isOcarina && spoilerCtx.enabled && (
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-100">
+            <span>防剧透保护中</span>
+            <button
+              type="button"
+              onClick={() => onToggleSpoilerFree(false)}
+              className="text-emerald-300 underline hover:text-emerald-200"
+            >
+              全部显示
+            </button>
+          </div>
+        )}
       </aside>
 
       {/* 右侧核心内容区 */}
@@ -782,13 +966,17 @@ export function RouteView({
             <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
               {(
                 [
-                  ["story", `主线 (${storyTasks.length})`],
-                  ["side", `支线 (${sideTasks.length})`],
+                  ["story", `主线流程 (${storyTasks.length})`],
+                  ["side", `支线与陌生人 (${sideTasks.length})`],
                   ["point", `本章收集 (${chapterPoints.length})`],
                   [
                     "limited",
-                    `易错过 (${
-                      sideTasks.filter((t) => t.isMissable).length +
+                    `易错过与不可逆 (${
+                      new Set([
+                        ...irreversibleTasks.map((t) => t.key),
+                        ...endingTasks.map((t) => t.key),
+                        ...missableSideTasks.map((t) => t.key),
+                      ]).size +
                       chapterPoints.filter((p) => p.isMissable).length +
                       chapterLimitedEggs.length
                     })`,
@@ -882,6 +1070,23 @@ export function RouteView({
 
             {gtaTopic === "limited" && (
               <div className="space-y-4">
+                {irreversibleTasks.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="flex items-center gap-1.5 text-xs font-semibold text-rose-200">
+                      <Ban className="h-3.5 w-3.5" />
+                      不可逆任务节点（强烈建议提前手动存档）
+                    </h4>
+                    {irreversibleTasks.map(renderTaskCard)}
+                  </div>
+                )}
+                {endingTasks.filter((t) => !t.rulePayload?.isIrreversible).length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-semibold text-rose-200">影响结局的节点</h4>
+                    {endingTasks
+                      .filter((t) => !t.rulePayload?.isIrreversible)
+                      .map(renderTaskCard)}
+                  </div>
+                )}
                 {chapterLimitedEggs.length > 0 && (
                   <div className="space-y-2">
                     <h4 className="text-xs font-semibold text-amber-200">限时彩蛋与隐藏奖励</h4>
@@ -917,6 +1122,11 @@ export function RouteView({
                                     { label: "奖励", value: egg.reward || "" },
                                     { label: "获取时机", value: egg.deadline || "" },
                                   ],
+                                  liveCheck: {
+                                    kind: "egg",
+                                    key: pKey,
+                                    label: "已完成此彩蛋",
+                                  },
                                   links: egg.sources || [],
                                 })
                               }
@@ -931,10 +1141,10 @@ export function RouteView({
                   </div>
                 )}
 
-                {sideTasks.filter((t) => t.isMissable).length > 0 && (
+                {missableSideTasks.length > 0 && (
                   <div className="space-y-2">
                     <h4 className="text-xs font-semibold text-amber-200">易错过支线</h4>
-                    {sideTasks.filter((t) => t.isMissable).map(renderTaskCard)}
+                    {missableSideTasks.map(renderTaskCard)}
                   </div>
                 )}
 

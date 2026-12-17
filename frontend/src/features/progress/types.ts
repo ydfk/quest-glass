@@ -6,6 +6,7 @@ export interface GameProgressPreferences {
   showFairyThoughts?: boolean;
   visibleCategories?: string[];
   showHiddenTrophies?: boolean;
+  spoilerFree?: boolean;
   [key: string]: unknown;
 }
 
@@ -55,6 +56,7 @@ export function createDefaultProgress(bundle: GameBundle): GameProgressState {
       showCollectionMarkers: true,
       showFairyThoughts: false,
       showHiddenTrophies: false,
+      spoilerFree: true,
       ...def.preferences,
     },
   };

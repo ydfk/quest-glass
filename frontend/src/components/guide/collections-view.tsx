@@ -1,16 +1,22 @@
 import { useMemo, useState } from "react";
-import { ExternalLink, SlidersHorizontal } from "lucide-react";
+import { ExternalLink, EyeOff, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import type { CollectibleItem, GameBundle } from "@/types/game";
 import type { GameProgressState } from "@/features/progress/types";
 import type { createRuleEvaluator } from "@/features/rule-engine/evaluate";
+import {
+  getCollectibleTypeMeta,
+  type SpoilerContext,
+} from "@/features/rule-engine/spoiler";
 
 interface CollectionsViewProps {
   bundle: GameBundle;
   progress: GameProgressState;
   evaluator: ReturnType<typeof createRuleEvaluator>;
+  spoilerCtx: SpoilerContext;
+  onToggleSpoilerFree: (enabled: boolean) => void;
   onToggleCollectible: (entry: CollectibleItem, checked: boolean) => void;
   onUpdateManualCount: (goalKey: string, value: number) => void;
   onUpdateVisibleCategories: (categories: string[]) => void;
@@ -21,6 +27,8 @@ export function CollectionsView({
   bundle,
   progress,
   evaluator,
+  spoilerCtx,
+  onToggleSpoilerFree,
   onToggleCollectible,
   onUpdateManualCount,
   onUpdateVisibleCategories,
@@ -55,14 +63,20 @@ export function CollectionsView({
     return { done, total };
   }, [visiblePointCategories, evaluator]);
 
-  const filteredPoints = useMemo(() => {
-    return bundle.collectibles.filter((c) => {
+  const { filteredPoints, spoilerHiddenCount } = useMemo(() => {
+    let hidden = 0;
+    const list = bundle.collectibles.filter((c) => {
       if (!evaluator.categoryVisible(c.categoryKey)) return false;
+      if (spoilerCtx.isChapterSpoilerLocked(c.chapterKey)) {
+        hidden++;
+        return false;
+      }
       if (selectedArea !== "all" && c.areaKey !== selectedArea) return false;
       if (selectedCategory !== "all" && c.categoryKey !== selectedCategory) return false;
       return true;
     });
-  }, [bundle.collectibles, evaluator, selectedArea, selectedCategory]);
+    return { filteredPoints: list, spoilerHiddenCount: hidden };
+  }, [bundle.collectibles, evaluator, spoilerCtx, selectedArea, selectedCategory]);
 
   const areaSummaries = useMemo(() => {
     const visibleAreas: Array<{
@@ -180,18 +194,26 @@ export function CollectionsView({
           </div>
         )}
 
-        {/* 类别汇总徽章条 */}
+        {/* 类别汇总徽章条（点击可直接按类别筛选下方点位） */}
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {visiblePointCategories.map((cat) => {
             const done = evaluator.collectedCount(cat.key);
             const total = evaluator.getCategoryTotal(cat);
+            const active = selectedCategory === cat.key;
             return (
-              <div key={cat.key} className="glass-subtle flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs">
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => setSelectedCategory(active ? "all" : cat.key)}
+                className={`glass-subtle flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left text-xs transition ${
+                  active ? "border-sky-400/50 bg-sky-500/15" : "border-transparent hover:border-white/20"
+                }`}
+              >
                 <span className="text-slate-200">{cat.title}</span>
                 <span className="font-mono font-semibold text-white">
                   {done} / {total}
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -208,10 +230,20 @@ export function CollectionsView({
             {manualGoals.map((goal) => {
               const rawKey = goal.key.startsWith("goal:") ? goal.key.slice(5) : goal.key;
               const val = progress.manualCounts[rawKey] ?? 0;
+              const autoLinked = Object.values(bundle.game.ruleMeta?.categoryGoalLinks || {}).some(
+                (link) => link.categoryKey === goal.key
+              );
               return (
                 <div key={goal.key} className="glass-card flex items-center justify-between gap-3 rounded-2xl p-3.5">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-white">{goal.title}</div>
+                    <div className="flex items-center gap-1.5 truncate text-sm font-medium text-white">
+                      <span className="truncate">{goal.title}</span>
+                      {autoLinked && (
+                        <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                          勾选点位自动计数
+                        </span>
+                      )}
+                    </div>
                     <div className="text-[11px] text-slate-400">
                       100% 所需 {goal.targetCount} / 总计 {goal.maxCount}
                     </div>
@@ -298,6 +330,23 @@ export function CollectionsView({
           </div>
         )}
 
+        {spoilerHiddenCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-100">
+            <span className="flex items-center gap-1.5">
+              <EyeOff className="h-3.5 w-3.5 text-emerald-300" />
+              防剧透模式已隐藏后续未到达章节的 {spoilerHiddenCount} 项收集点位
+            </span>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => onToggleSpoilerFree(false)}
+              className="h-7 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 text-[11px] text-emerald-100 hover:bg-emerald-500/25"
+            >
+              关闭防剧透查看全部
+            </Button>
+          </div>
+        )}
+
         {/* 具体点位清单 */}
         {(selectedArea !== "all" || selectedCategory !== "all") && (
           <div className="space-y-2">
@@ -307,7 +356,9 @@ export function CollectionsView({
               filteredPoints.map((entry) => {
                 const done = evaluator.collectionDone(entry);
                 const area = bundle.areas.find((a) => a.key === entry.areaKey);
+                const chapter = bundle.chapters.find((c) => c.key === entry.chapterKey);
                 const cat = bundle.categories.find((c) => c.key === entry.categoryKey);
+                const typeMeta = getCollectibleTypeMeta(bundle, entry);
                 return (
                   <div key={entry.key} className="glass-card flex items-start justify-between gap-3 rounded-2xl p-3.5">
                     <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
@@ -317,10 +368,20 @@ export function CollectionsView({
                         className="mt-0.5"
                       />
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${typeMeta.badgeClass}`}
+                          >
+                            {typeMeta.label}
+                          </span>
                           <span className={`text-sm font-medium ${done ? "line-through text-slate-400" : "text-white"}`}>
                             {entry.title || cat?.title || entry.key}
                           </span>
+                          {chapter && (
+                            <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-sky-200">
+                              {chapter.title}
+                            </span>
+                          )}
                           {area && (
                             <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300">
                               {area.title}
@@ -332,7 +393,10 @@ export function CollectionsView({
                             </span>
                           )}
                         </div>
-                        {entry.hint && <p className="text-xs text-slate-300">{entry.hint}</p>}
+                        {entry.englishTitle && (
+                          <p className="text-[11px] text-slate-400">{entry.englishTitle}</p>
+                        )}
+                        {entry.hint && <p className="text-xs leading-relaxed text-slate-300">{entry.hint}</p>}
                       </div>
                     </label>
                   </div>

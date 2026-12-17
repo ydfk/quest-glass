@@ -168,6 +168,15 @@ export interface TaskRulePayload {
   reviewKinds?: string[];
   preCheckAlert?: TaskPreCheckAlert;
   relatedTrophyKeys?: string[];
+  // GTA6 扩展联动字段：结局影响、不可逆节点、必得奖杯与跨模块关联
+  affectsEnding?: boolean;
+  endingNote?: string;
+  isIrreversible?: boolean;
+  irreversibleNote?: string;
+  autoGrantTrophyKeys?: string[];
+  linkedEggKeys?: string[];
+  linkedCollectibleKeys?: string[];
+  strangerGroup?: "character" | "trophy-25" | string;
 }
 
 export interface TaskItem {
@@ -175,7 +184,7 @@ export interface TaskItem {
   key: string;
   chapterKey: string;
   areaKey?: string;
-  taskType?: "story" | "side" | "recommended" | "collect" | string;
+  taskType?: "story" | "side" | "stranger" | "recommended" | "collect" | string;
   title: string;
   introduction?: string;
   hint?: string;
@@ -252,6 +261,7 @@ export interface GameMetaBundle {
   modulesConfig?: ModulesConfig;
   stateAxes?: StateAxisConfig[];
   ruleMeta?: {
+    seedVersion?: number;
     engine?: string;
     legacyFormat?: string;
     defaultProgress?: Record<string, unknown>;
@@ -259,6 +269,26 @@ export interface GameMetaBundle {
     milestones?: MilestoneConfig[];
     trophyGroups?: Record<string, string>;
     eggStatusLabels?: Record<string, string>;
+    platinumTrophyKey?: string;
+    strangerTrophy?: {
+      trophyKey: string;
+      requiredCount: number;
+      characterNotice?: string;
+    };
+    categoryGoalLinks?: Record<
+      string,
+      {
+        categoryKey: string;
+        targetCount: number;
+        trophyKey?: string;
+      }
+    >;
+    bundleTrophyRules?: Array<{
+      trophyKey: string;
+      taskKeys?: string[];
+      collectibleKeys?: string[];
+      eggKeys?: string[];
+    }>;
   };
   contentVersion?: number;
 }

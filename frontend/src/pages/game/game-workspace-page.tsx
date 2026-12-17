@@ -8,6 +8,8 @@ import {
   Cloud,
   CloudOff,
   Compass,
+  Eye,
+  EyeOff,
   FolderKanban,
   HardDrive,
   RefreshCw,
@@ -16,6 +18,7 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
+import { toast } from "sonner";
 import { GameMotifArt } from "@/components/game/game-motif-art";
 import { Button } from "@/components/ui/button";
 import { fetchGameBundle } from "@/lib/api/public";
@@ -25,10 +28,18 @@ import { useAuthStore } from "@/store/auth-store";
 import { createDefaultProgress } from "@/features/progress/types";
 import { useGameProgress } from "@/features/progress/use-game-progress";
 import {
-  applyCollectibleToggle,
-  applyTaskToggle,
+  applyCollectibleToggleWithSync,
+  applyEggToggleWithSync,
+  applyTaskToggleWithSync,
+  applyTrophyToggleWithSync,
   createRuleEvaluator,
+  type SyncChangeSummary,
 } from "@/features/rule-engine/evaluate";
+import {
+  getSpoilerContext,
+  resolveLinkedProgressItem,
+  type LinkedProgressItem,
+} from "@/features/rule-engine/spoiler";
 import { RouteView } from "@/components/guide/route-view";
 import { TasksView } from "@/components/guide/tasks-view";
 import { CollectionsView } from "@/components/guide/collections-view";
@@ -173,55 +184,138 @@ export function GameWorkspacePage() {
     setActiveTab("route");
   }
 
+  function notifySyncSummary(summary: SyncChangeSummary | null) {
+    if (!summary) return;
+    const parts: string[] = [];
+    if (summary.unlockedTrophyTitles.length > 0) {
+      parts.push(`解锁奖杯：${summary.unlockedTrophyTitles.join("、")}`);
+    }
+    if (summary.syncedTaskTitles.length > 0) {
+      parts.push(`同步任务：${summary.syncedTaskTitles.join("、")}`);
+    }
+    if (summary.syncedEggTitles.length > 0) {
+      parts.push(`同步彩蛋：${summary.syncedEggTitles.join("、")}`);
+    }
+    if (summary.syncedCollectibleTitles.length > 0) {
+      parts.push(`同步收集：${summary.syncedCollectibleTitles.join("、")}`);
+    }
+    if (summary.updatedGoals.length > 0) {
+      parts.push(`同步计数：${summary.updatedGoals.join("、")}`);
+    }
+    if (parts.length > 0) {
+      toast.success("已自动联动更新关联进度", {
+        description: parts.join(" · "),
+      });
+    }
+  }
+
   function handleToggleTask(task: TaskItem, checked: boolean) {
     if (!bundle) return;
     const alert = checked ? task.rulePayload?.preCheckAlert : undefined;
-    if (alert && !alert.cueOnly && progress.checkedTasks[task.key] !== true) {
-      const missingTitles: string[] = [];
-      for (const pk of alert.points || []) {
-        const isEggDone = progress.checkedEggs[pk] === true;
-        const isColDone = progress.checkedCollectibles[pk] === true;
-        if (!isEggDone && !isColDone) {
-          const col = bundle.collectibles.find((c) => c.key === pk);
-          const egg = bundle.eggs.find((e) => e.progressKey === pk || e.key === pk);
-          if (col) missingTitles.push(col.title || col.key);
-          else if (egg) missingTitles.push(egg.title);
-        }
-      }
-      if (alert.chapterEnd || missingTitles.length > 0) {
+    const isIrreversible = Boolean(task.rulePayload?.isIrreversible);
+    if (checked && progress.checkedTasks[task.key] !== true) {
+      const pointKeys = alert && !alert.cueOnly ? alert.points || [] : [];
+      const hasMissing = pointKeys.some((pk) => {
+        const resolved = resolveLinkedProgressItem(bundle, progress, pk);
+        return resolved ? !resolved.checked : false;
+      });
+      if (alert && !alert.cueOnly && (alert.chapterEnd || isIrreversible || hasMissing)) {
         setPendingAlert({
           taskKey: task.key,
           taskTitle: task.title,
           label: alert.label,
           detail: alert.detail,
-          missingTitles,
+          pointKeys,
+          isIrreversible,
+          irreversibleNote: task.rulePayload?.irreversibleNote,
+        });
+        return;
+      }
+      if (!alert && isIrreversible) {
+        setPendingAlert({
+          taskKey: task.key,
+          taskTitle: task.title,
+          label: `${task.title}（不可逆节点）`,
+          detail: "推进本节点前建议确认已另存独立手动存档，避免后续无法回溯。",
+          pointKeys: [],
+          isIrreversible: true,
+          irreversibleNote: task.rulePayload?.irreversibleNote,
         });
         return;
       }
     }
-    updateProgress((prev) => applyTaskToggle(bundle, prev, task, checked));
+    let summary: SyncChangeSummary | null = null;
+    updateProgress((prev) => {
+      const res = applyTaskToggleWithSync(bundle, prev, task, checked);
+      summary = res.summary;
+      return res.nextState;
+    });
+    notifySyncSummary(summary);
+  }
+
+  function handleToggleLinkedItem(item: LinkedProgressItem, checked: boolean) {
+    if (!bundle) return;
+    if (item.kind === "collectible" && item.collectible) {
+      handleToggleCollectible(item.collectible, checked);
+      return;
+    }
+    if (item.kind === "egg" && item.eggProgressKey) {
+      handleToggleEgg(item.eggProgressKey, checked);
+      return;
+    }
+    if (item.kind === "task" && item.task) {
+      let summary: SyncChangeSummary | null = null;
+      const targetTask = item.task;
+      updateProgress((prev) => {
+        const res = applyTaskToggleWithSync(bundle, prev, targetTask, checked);
+        summary = res.summary;
+        return res.nextState;
+      });
+      notifySyncSummary(summary);
+    }
+  }
+
+  function handleToggleSpoilerFree(nextEnabled: boolean) {
+    updateProgress((prev) => ({
+      ...prev,
+      preferences: { ...prev.preferences, spoilerFree: nextEnabled },
+    }));
+    toast.success(
+      nextEnabled ? "已开启防剧透模式（隐藏后续章节与结局剧透）" : "已关闭防剧透模式（展示全章节与完整剧透内容）"
+    );
   }
 
   function handleToggleCollectible(entry: CollectibleItem, checked: boolean) {
     if (!bundle) return;
-    updateProgress((prev) => applyCollectibleToggle(bundle, prev, entry, checked));
+    let summary: SyncChangeSummary | null = null;
+    updateProgress((prev) => {
+      const res = applyCollectibleToggleWithSync(bundle, prev, entry, checked);
+      summary = res.summary;
+      return res.nextState;
+    });
+    notifySyncSummary(summary);
   }
 
   function handleToggleEgg(progressKey: string, checked: boolean) {
     if (!bundle) return;
-    const hasCol = bundle.collectibles.some((c) => c.key === progressKey);
+    let summary: SyncChangeSummary | null = null;
     updateProgress((prev) => {
-      const nextEggs = { ...prev.checkedEggs };
-      const nextCols = { ...prev.checkedCollectibles };
-      if (checked) {
-        nextEggs[progressKey] = true;
-        if (hasCol) nextCols[progressKey] = true;
-      } else {
-        delete nextEggs[progressKey];
-        if (hasCol) delete nextCols[progressKey];
-      }
-      return { ...prev, checkedEggs: nextEggs, checkedCollectibles: nextCols };
+      const res = applyEggToggleWithSync(bundle, prev, progressKey, checked);
+      summary = res.summary;
+      return res.nextState;
     });
+    notifySyncSummary(summary);
+  }
+
+  function handleToggleTrophy(trophyKey: string, checked: boolean) {
+    if (!bundle) return;
+    let summary: SyncChangeSummary | null = null;
+    updateProgress((prev) => {
+      const res = applyTrophyToggleWithSync(bundle, prev, trophyKey, checked);
+      summary = res.summary;
+      return res.nextState;
+    });
+    notifySyncSummary(summary);
   }
 
   function handleAdvanceStage() {
@@ -265,6 +359,12 @@ export function GameWorkspacePage() {
   const colsDoneCount = (bundle.collectibles || []).filter((c) => evaluator.collectionDone(c)).length;
   const trophiesList = bundle.trophies || [];
   const resolvedTheme = resolveGameTheme(bundle.game.themeConfig, bundle.game.slug);
+  const spoilerCtx = getSpoilerContext(bundle, progress);
+  const pendingAlertItems: LinkedProgressItem[] = pendingAlert
+    ? pendingAlert.pointKeys
+        .map((pk) => resolveLinkedProgressItem(bundle, progress, pk))
+        .filter((item): item is LinkedProgressItem => Boolean(item))
+    : [];
 
   return (
     <div className="space-y-5 pb-20">
@@ -313,6 +413,30 @@ export function GameWorkspacePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {/* 防剧透模式一键开关（默认开启） */}
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => handleToggleSpoilerFree(!spoilerCtx.enabled)}
+                title={
+                  spoilerCtx.enabled
+                    ? "防剧透已开启：自动遮蔽后续章节与结局剧透，点击可关闭"
+                    : "防剧透已关闭：当前展示全章节与完整内容，点击可重新开启"
+                }
+                className={`h-8 gap-1.5 rounded-full border px-3 text-xs transition ${
+                  spoilerCtx.enabled
+                    ? "border-emerald-400/45 bg-emerald-500/20 text-emerald-100 hover:bg-emerald-500/30"
+                    : "border-[var(--qg-border)] bg-black/25 text-slate-300 hover:bg-black/40"
+                }`}
+              >
+                {spoilerCtx.enabled ? (
+                  <EyeOff className="h-3.5 w-3.5 text-emerald-300" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5 text-slate-400" />
+                )}
+                <span>{spoilerCtx.enabled ? "防剧透：已开" : "防剧透：已关"}</span>
+              </Button>
+
               {/* 时之笛：少年 / 成年切换拨杆 */}
               {showAgeSwitch && ageAxis && (
                 <div className="inline-flex items-center gap-1 rounded-full border border-[var(--qg-border)] bg-black/30 p-1">
@@ -462,6 +586,9 @@ export function GameWorkspacePage() {
           onToggleTask={handleToggleTask}
           onToggleCollectible={handleToggleCollectible}
           onToggleEgg={handleToggleEgg}
+          onToggleLinkedItem={handleToggleLinkedItem}
+          spoilerCtx={spoilerCtx}
+          onToggleSpoilerFree={handleToggleSpoilerFree}
           onAdvanceStage={handleAdvanceStage}
           onUnpassStage={(ck) =>
             updateProgress((prev) => ({
@@ -478,8 +605,12 @@ export function GameWorkspacePage() {
       {activeTab === "tasks" && (
         <TasksView
           bundle={bundle}
+          progress={progress}
           evaluator={evaluator}
+          spoilerCtx={spoilerCtx}
+          onToggleSpoilerFree={handleToggleSpoilerFree}
           onToggleTask={handleToggleTask}
+          onToggleLinkedItem={handleToggleLinkedItem}
           onJumpToChapter={(ck) => handleSelectChapter(ck)}
           onOpenDetail={setDetail}
         />
@@ -490,6 +621,8 @@ export function GameWorkspacePage() {
           bundle={bundle}
           progress={progress}
           evaluator={evaluator}
+          spoilerCtx={spoilerCtx}
+          onToggleSpoilerFree={handleToggleSpoilerFree}
           onToggleCollectible={handleToggleCollectible}
           onUpdateManualCount={(gk, val) =>
             updateProgress((prev) => ({
@@ -522,14 +655,9 @@ export function GameWorkspacePage() {
         <TrophiesView
           bundle={bundle}
           progress={progress}
-          onToggleTrophy={(tk, checked) =>
-            updateProgress((prev) => {
-              const next = { ...prev.checkedTrophies };
-              if (checked) next[tk] = true;
-              else delete next[tk];
-              return { ...prev, checkedTrophies: next };
-            })
-          }
+          spoilerFree={spoilerCtx.enabled}
+          onToggleSpoilerFree={handleToggleSpoilerFree}
+          onToggleTrophy={handleToggleTrophy}
           onToggleShowHidden={(show) =>
             updateProgress((prev) => ({
               ...prev,
@@ -544,6 +672,8 @@ export function GameWorkspacePage() {
         <EggsView
           bundle={bundle}
           progress={progress}
+          spoilerCtx={spoilerCtx}
+          onToggleSpoilerFree={handleToggleSpoilerFree}
           onToggleEgg={handleToggleEgg}
           onOpenDetail={setDetail}
         />
@@ -591,16 +721,59 @@ export function GameWorkspacePage() {
         />
       )}
 
-      <GuideDetailDialog detail={detail} onClose={() => setDetail(null)} />
+      <GuideDetailDialog
+        detail={detail}
+        bundle={bundle}
+        progress={progress}
+        spoilerFree={spoilerCtx.enabled}
+        onToggleLinkedItem={handleToggleLinkedItem}
+        onToggleTrophy={handleToggleTrophy}
+        onClose={() => setDetail(null)}
+      />
 
       <MissionAlertDialog
         alert={pendingAlert}
+        items={pendingAlertItems}
+        onToggleItem={handleToggleLinkedItem}
+        onCheckAllAndConfirm={() => {
+          if (pendingAlert) {
+            const task = bundle.tasks.find((t) => t.key === pendingAlert.taskKey);
+            let mergedSummary: SyncChangeSummary | null = null;
+            updateProgress((prev) => {
+              let cur = prev;
+              for (const item of pendingAlertItems) {
+                if (item.checked) continue;
+                if (item.kind === "collectible" && item.collectible) {
+                  cur = applyCollectibleToggleWithSync(bundle, cur, item.collectible, true).nextState;
+                } else if (item.kind === "egg" && item.eggProgressKey) {
+                  cur = applyEggToggleWithSync(bundle, cur, item.eggProgressKey, true).nextState;
+                } else if (item.kind === "task" && item.task) {
+                  cur = applyTaskToggleWithSync(bundle, cur, item.task, true).nextState;
+                }
+              }
+              if (task) {
+                const res = applyTaskToggleWithSync(bundle, cur, task, true);
+                mergedSummary = res.summary;
+                return res.nextState;
+              }
+              return cur;
+            });
+            notifySyncSummary(mergedSummary);
+          }
+          setPendingAlert(null);
+        }}
         onCancel={() => setPendingAlert(null)}
         onConfirm={() => {
           if (pendingAlert) {
             const task = bundle.tasks.find((t) => t.key === pendingAlert.taskKey);
             if (task) {
-              updateProgress((prev) => applyTaskToggle(bundle, prev, task, true));
+              let summary: SyncChangeSummary | null = null;
+              updateProgress((prev) => {
+                const res = applyTaskToggleWithSync(bundle, prev, task, true);
+                summary = res.summary;
+                return res.nextState;
+              });
+              notifySyncSummary(summary);
             }
           }
           setPendingAlert(null);

@@ -1,15 +1,18 @@
 import { useMemo, useState } from "react";
-import { Award, Search, Sparkles } from "lucide-react";
+import { Award, EyeOff, Search, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import type { GameBundle } from "@/types/game";
 import type { GameProgressState } from "@/features/progress/types";
+import type { SpoilerContext } from "@/features/rule-engine/spoiler";
 import type { GuideDetailData } from "./detail-drawer";
 
 interface EggsViewProps {
   bundle: GameBundle;
   progress: GameProgressState;
+  spoilerCtx: SpoilerContext;
+  onToggleSpoilerFree: (enabled: boolean) => void;
   onToggleEgg: (progressKey: string, checked: boolean) => void;
   onOpenDetail: (detail: GuideDetailData) => void;
 }
@@ -20,13 +23,25 @@ const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   unknown: { label: "截止未证实", cls: "bg-slate-500/30 text-slate-200" },
 };
 
-export function EggsView({ bundle, progress, onToggleEgg, onOpenDetail }: EggsViewProps) {
+export function EggsView({
+  bundle,
+  progress,
+  spoilerCtx,
+  onToggleSpoilerFree,
+  onToggleEgg,
+  onOpenDetail,
+}: EggsViewProps) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  const filtered = useMemo(() => {
+  const { filtered, spoilerHiddenCount } = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return bundle.eggs.filter((egg) => {
+    let hidden = 0;
+    const list = bundle.eggs.filter((egg) => {
+      if (spoilerCtx.isChapterSpoilerLocked(egg.chapterKey)) {
+        hidden++;
+        return false;
+      }
       if (statusFilter !== "all" && egg.status !== statusFilter) return false;
       if (q) {
         const hay = `${egg.title} ${egg.region || ""} ${egg.reward || ""}`.toLowerCase();
@@ -34,7 +49,8 @@ export function EggsView({ bundle, progress, onToggleEgg, onOpenDetail }: EggsVi
       }
       return true;
     });
-  }, [bundle.eggs, query, statusFilter]);
+    return { filtered: list, spoilerHiddenCount: hidden };
+  }, [bundle.eggs, spoilerCtx, query, statusFilter]);
 
   const doneCount = bundle.eggs.filter((egg) => {
     const k = egg.progressKey || egg.key;
@@ -57,6 +73,23 @@ export function EggsView({ bundle, progress, onToggleEgg, onOpenDetail }: EggsVi
           {doneCount} / {bundle.eggs.length} 已完成
         </span>
       </div>
+
+      {spoilerHiddenCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-100">
+          <span className="flex items-center gap-1.5">
+            <EyeOff className="h-3.5 w-3.5 text-emerald-300" />
+            防剧透模式已隐藏后续未到达章节的 {spoilerHiddenCount} 项彩蛋
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onToggleSpoilerFree(false)}
+            className="h-7 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 text-[11px] text-emerald-100 hover:bg-emerald-500/25"
+          >
+            关闭防剧透查看全部
+          </Button>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[200px] flex-1">
@@ -87,16 +120,27 @@ export function EggsView({ bundle, progress, onToggleEgg, onOpenDetail }: EggsVi
           const done =
             progress.checkedEggs[pKey] === true || progress.checkedCollectibles[pKey] === true;
           const badge = STATUS_BADGE[egg.status || "unknown"] || STATUS_BADGE.unknown;
+          const chapter = bundle.chapters.find((c) => c.key === egg.chapterKey);
           const relatedTrophies = (egg.trophyKeys || [])
             .map((tk) => bundle.trophies.find((t) => t.key === tk))
             .filter(Boolean);
+          const linkedTasks = bundle.tasks
+            .filter((t) => t.rulePayload?.linkedEggKeys?.includes(egg.key))
+            .map((t) => t.key);
 
           return (
             <div key={egg.key} className="glass-card flex flex-col justify-between gap-3 rounded-2xl p-4">
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-semibold text-white">{egg.title}</h3>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h3 className="text-base font-semibold text-white">{egg.title}</h3>
+                      {chapter && (
+                        <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-sky-200">
+                          {chapter.title}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-slate-400">
                       {egg.region} · {egg.introduction}
                     </p>
@@ -135,6 +179,11 @@ export function EggsView({ bundle, progress, onToggleEgg, onOpenDetail }: EggsVi
                           title: t!.title,
                           subtitle: t!.groupLabel || "关联奖杯",
                           text: t!.hint,
+                          liveCheck: {
+                            kind: "trophy",
+                            key: t!.key,
+                            label: "已获得此奖杯",
+                          },
                         })
                       }
                       className="h-7 gap-1 rounded-full bg-fuchsia-500/15 px-2.5 text-[11px] text-fuchsia-200"
@@ -155,11 +204,13 @@ export function EggsView({ bundle, progress, onToggleEgg, onOpenDetail }: EggsVi
                           { label: "奖励", value: egg.reward || "" },
                           { label: "获取时机", value: egg.deadline || "" },
                         ],
+                        linkedKeys: linkedTasks,
+                        linkedTitle: "关联主线 / 陌生人任务（可直接勾选）",
                         links: egg.sources || [],
-                        check: {
-                          checked: done,
+                        liveCheck: {
+                          kind: "egg",
+                          key: pKey,
                           label: "已完成此彩蛋",
-                          onToggle: (v) => onToggleEgg(pKey, v),
                         },
                       })
                     }
