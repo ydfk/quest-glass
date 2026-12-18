@@ -29,7 +29,21 @@ export interface ReviewProgress {
   total: number;
 }
 
-export function createRuleEvaluator(bundle: GameBundle, progress: GameProgressState) {
+export function createRuleEvaluator(bundle: GameBundle, rawProgress: GameProgressState) {
+  const progress: GameProgressState = {
+    currentChapter: rawProgress?.currentChapter || "",
+    passedChapters: Array.isArray(rawProgress?.passedChapters) ? rawProgress.passedChapters : [],
+    checkedTasks: rawProgress?.checkedTasks || {},
+    checkedCollectibles: rawProgress?.checkedCollectibles || {},
+    checkedTrophies: rawProgress?.checkedTrophies || {},
+    checkedEggs: rawProgress?.checkedEggs || {},
+    capabilities: rawProgress?.capabilities || {},
+    revealedCapabilities: rawProgress?.revealedCapabilities || {},
+    visitedAreas: Array.isArray(rawProgress?.visitedAreas) ? rawProgress.visitedAreas : [],
+    manualCounts: rawProgress?.manualCounts || {},
+    stateAxes: rawProgress?.stateAxes || {},
+    preferences: rawProgress?.preferences || {},
+  };
   const isOcarina = bundle.game.ruleMeta?.engine === "zelda-oot";
   const form = progress.stateAxes?.form === "a" ? "a" : "c";
 
@@ -410,7 +424,7 @@ function applyCategoryGoalDelta(
 
   for (const [colCatKey, link] of Object.entries(links)) {
     const items = (bundle.collectibles || []).filter((c) => c.categoryKey === colCatKey);
-    const prevCount = items.filter((c) => prev.checkedCollectibles[c.key] === true).length;
+    const prevCount = items.filter((c) => prev?.checkedCollectibles?.[c.key] === true).length;
     const nextCount = items.filter((c) => nextCols[c.key] === true).length;
     const delta = nextCount - prevCount;
     const manualKey = link.categoryKey.startsWith("goal:")
@@ -584,14 +598,14 @@ export function applyTaskToggleWithSync(
 ): ToggleSyncResult {
   const next: GameProgressState = {
     ...prev,
-    checkedTasks: { ...prev.checkedTasks },
-    checkedCollectibles: { ...prev.checkedCollectibles },
-    checkedTrophies: { ...prev.checkedTrophies },
-    checkedEggs: { ...prev.checkedEggs },
-    manualCounts: { ...prev.manualCounts },
-    capabilities: { ...prev.capabilities },
-    visitedAreas: [...prev.visitedAreas],
-    stateAxes: { ...prev.stateAxes },
+    checkedTasks: { ...prev?.checkedTasks },
+    checkedCollectibles: { ...prev?.checkedCollectibles },
+    checkedTrophies: { ...prev?.checkedTrophies },
+    checkedEggs: { ...prev?.checkedEggs },
+    manualCounts: { ...prev?.manualCounts },
+    capabilities: { ...prev?.capabilities },
+    visitedAreas: [...(prev?.visitedAreas ?? [])],
+    stateAxes: { ...prev?.stateAxes },
   };
 
   if (bundle.game.ruleMeta?.engine !== "zelda-oot") {
@@ -694,12 +708,12 @@ export function applyCollectibleToggleWithSync(
 ): ToggleSyncResult {
   const next: GameProgressState = {
     ...prev,
-    checkedCollectibles: { ...prev.checkedCollectibles },
-    checkedEggs: { ...prev.checkedEggs },
-    checkedTrophies: { ...prev.checkedTrophies },
-    manualCounts: { ...prev.manualCounts },
-    capabilities: { ...prev.capabilities },
-    visitedAreas: [...prev.visitedAreas],
+    checkedCollectibles: { ...prev?.checkedCollectibles },
+    checkedEggs: { ...prev?.checkedEggs },
+    checkedTrophies: { ...prev?.checkedTrophies },
+    manualCounts: { ...prev?.manualCounts },
+    capabilities: { ...prev?.capabilities },
+    visitedAreas: [...(prev?.visitedAreas ?? [])],
   };
 
   if (bundle.game.ruleMeta?.engine === "zelda-oot" && entry.abilityKey) {
@@ -748,11 +762,11 @@ export function applyEggToggleWithSync(
 ): ToggleSyncResult {
   const next: GameProgressState = {
     ...prev,
-    checkedEggs: { ...prev.checkedEggs },
-    checkedCollectibles: { ...prev.checkedCollectibles },
-    checkedTasks: { ...prev.checkedTasks },
-    checkedTrophies: { ...prev.checkedTrophies },
-    manualCounts: { ...prev.manualCounts },
+    checkedEggs: { ...prev?.checkedEggs },
+    checkedCollectibles: { ...prev?.checkedCollectibles },
+    checkedTasks: { ...prev?.checkedTasks },
+    checkedTrophies: { ...prev?.checkedTrophies },
+    manualCounts: { ...prev?.manualCounts },
   };
 
   const egg = (bundle.eggs || []).find((e) => e.progressKey === progressKey || e.key === progressKey);
@@ -794,10 +808,10 @@ export function applyTrophyToggleWithSync(
 ): ToggleSyncResult {
   const next: GameProgressState = {
     ...prev,
-    checkedTrophies: { ...prev.checkedTrophies },
-    checkedTasks: { ...prev.checkedTasks },
-    checkedCollectibles: { ...prev.checkedCollectibles },
-    checkedEggs: { ...prev.checkedEggs },
+    checkedTrophies: { ...prev?.checkedTrophies },
+    checkedTasks: { ...prev?.checkedTasks },
+    checkedCollectibles: { ...prev?.checkedCollectibles },
+    checkedEggs: { ...prev?.checkedEggs },
     manualCounts: { ...prev.manualCounts },
   };
 

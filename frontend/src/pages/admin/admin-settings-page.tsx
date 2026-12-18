@@ -39,6 +39,9 @@ export function AdminSettingsPage() {
     turnstileSiteKey: "",
     turnstileSecretKey: "",
     turnstileSecretConfigured: false,
+    icpNumber: "",
+    policeNumber: "",
+    footerText: "",
   });
   const [saving, setSaving] = useState(false);
 
@@ -50,6 +53,9 @@ export function AdminSettingsPage() {
           captchaProvider: res.captchaProvider || "builtin",
           turnstileSiteKey: res.turnstileSiteKey || "",
           turnstileSecretKey: "",
+          icpNumber: res.icpNumber || "",
+          policeNumber: res.policeNumber || "",
+          footerText: res.footerText || "",
         })
       )
       .catch(() => toast.error("读取站点配置失败"));
@@ -199,6 +205,47 @@ export function AdminSettingsPage() {
               className="glass-input font-mono text-xs"
             />
           </div>
+        </div>
+      </div>
+
+      {/* 首页页脚与备案信息 */}
+      <div className="space-y-3 rounded-2xl border border-[var(--qg-border)] bg-black/20 p-4">
+        <div className="space-y-0.5">
+          <h2 className="text-sm font-semibold text-white">页脚与备案信息</h2>
+          <p className="text-xs text-[var(--qg-muted)]">
+            配置展示在网站首页底部的备案号与版权/说明文案；版本号由系统自动读取当前发布版本。
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label className="text-xs text-slate-300">ICP 备案号</Label>
+            <Input
+              value={form.icpNumber || ""}
+              onChange={(e) => setForm((f) => ({ ...f, icpNumber: e.target.value }))}
+              placeholder="例如：京ICP备2026000001号-1"
+              className="glass-input text-xs"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs text-slate-300">公安联网备案号（可选）</Label>
+            <Input
+              value={form.policeNumber || ""}
+              onChange={(e) => setForm((f) => ({ ...f, policeNumber: e.target.value }))}
+              placeholder="例如：京公网安备11010502000001号"
+              className="glass-input text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs text-slate-300">页脚版权 / 补充说明（可选）</Label>
+          <Input
+            value={form.footerText || ""}
+            onChange={(e) => setForm((f) => ({ ...f, footerText: e.target.value }))}
+            placeholder="例如：© 2026 QuestGlass · 琉璃路书 · 个人非营利游戏攻略站"
+            className="glass-input text-xs"
+          />
         </div>
       </div>
 

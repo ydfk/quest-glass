@@ -9,6 +9,10 @@ type SiteConfigResponse struct {
 	AllowUserCustomInput bool   `json:"allowUserCustomInput"`
 	CaptchaProvider      string `json:"captchaProvider"`
 	TurnstileSiteKey     string `json:"turnstileSiteKey"`
+	AppVersion           string `json:"appVersion"`
+	IcpNumber            string `json:"icpNumber"`
+	PoliceNumber         string `json:"policeNumber"`
+	FooterText           string `json:"footerText"`
 }
 
 type SiteConfigOutput struct {

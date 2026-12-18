@@ -30,6 +30,9 @@ func GetSettings(ctx context.Context, _ *struct{}) (*SettingsOutput, error) {
 		CaptchaProvider:           configuredCaptcha,
 		TurnstileSiteKey:          siteKey,
 		TurnstileSecretConfigured: secretKey != "",
+		IcpNumber:                 service.GetSettingString(setting.KeyIcpNumber, ""),
+		PoliceNumber:              service.GetSettingString(setting.KeyPoliceNumber, ""),
+		FooterText:                service.GetSettingString(setting.KeyFooterText, ""),
 	}
 	return out, nil
 }
@@ -84,6 +87,15 @@ func UpdateSettings(ctx context.Context, input *UpdateSettingsInput) (*SettingsO
 		if err := service.UpsertSetting(setting.KeyTurnstileSecretKey, secret); err != nil {
 			return nil, huma.Error500InternalServerError("保存 Turnstile Secret Key 失败")
 		}
+	}
+	if err := service.UpsertSetting(setting.KeyIcpNumber, strings.TrimSpace(input.Body.IcpNumber)); err != nil {
+		return nil, huma.Error500InternalServerError("保存 ICP 备案号失败")
+	}
+	if err := service.UpsertSetting(setting.KeyPoliceNumber, strings.TrimSpace(input.Body.PoliceNumber)); err != nil {
+		return nil, huma.Error500InternalServerError("保存公安备案号失败")
+	}
+	if err := service.UpsertSetting(setting.KeyFooterText, strings.TrimSpace(input.Body.FooterText)); err != nil {
+		return nil, huma.Error500InternalServerError("保存页脚文案失败")
 	}
 
 	return GetSettings(ctx, nil)

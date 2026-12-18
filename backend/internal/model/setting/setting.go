@@ -10,6 +10,9 @@ const (
 	KeyCaptchaProvider      = "captcha_provider"
 	KeyTurnstileSiteKey     = "turnstile_site_key"
 	KeyTurnstileSecretKey   = "turnstile_secret_key"
+	KeyIcpNumber            = "icp_number"
+	KeyPoliceNumber         = "police_number"
+	KeyFooterText           = "footer_text"
 )
 
 // SystemSetting 系统级键值配置表，支持后台运行时动态开关

@@ -27,6 +27,29 @@ export interface GameProgressState {
 
 export type GameNotesMap = Record<string, string>;
 
+export function createEmptyProgress(): GameProgressState {
+  return {
+    currentChapter: "",
+    passedChapters: [],
+    checkedTasks: {},
+    checkedCollectibles: {},
+    checkedTrophies: {},
+    checkedEggs: {},
+    capabilities: {},
+    revealedCapabilities: {},
+    visitedAreas: [],
+    manualCounts: {},
+    stateAxes: {},
+    preferences: {
+      visibleCategories: [],
+      showCollectionMarkers: true,
+      showFairyThoughts: false,
+      showHiddenTrophies: false,
+      spoilerFree: true,
+    },
+  };
+}
+
 export function createDefaultProgress(bundle: GameBundle): GameProgressState {
   const def = (bundle.game.ruleMeta?.defaultProgress || {}) as Partial<GameProgressState>;
   const firstChapter = bundle.chapters[0]?.key || "";

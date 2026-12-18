@@ -14,6 +14,9 @@ type SettingsDTO struct {
 	TurnstileSiteKey          string `json:"turnstileSiteKey" required:"false"`
 	TurnstileSecretKey        string `json:"turnstileSecretKey,omitempty" required:"false"`
 	TurnstileSecretConfigured bool   `json:"turnstileSecretConfigured" required:"false"`
+	IcpNumber                 string `json:"icpNumber" required:"false"`
+	PoliceNumber              string `json:"policeNumber" required:"false"`
+	FooterText                string `json:"footerText" required:"false"`
 }
 
 type SettingsOutput struct {

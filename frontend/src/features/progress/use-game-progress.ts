@@ -13,6 +13,7 @@ import type { GameBundle } from "@/types/game";
 import { useAuthStore } from "@/store/auth-store";
 import {
   createDefaultProgress,
+  createEmptyProgress,
   normalizeProgressState,
   type GameNotesMap,
   type GameProgressState,
@@ -33,7 +34,7 @@ export function useGameProgress(bundle: GameBundle | null) {
   const [slots, setSlots] = useState<SaveSlotDTO[]>([]);
   const [activeSlotId, setActiveSlotId] = useState<string>("");
   const [progress, setProgress] = useState<GameProgressState>(() =>
-    bundle ? createDefaultProgress(bundle) : ({} as GameProgressState)
+    bundle ? createDefaultProgress(bundle) : createEmptyProgress()
   );
   const [notes, setNotes] = useState<GameNotesMap>({});
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(user ? "loading" : "guest");
@@ -73,6 +74,12 @@ export function useGameProgress(bundle: GameBundle | null) {
     }
 
     setSyncStatus("loading");
+    // 异步拉取云端存档期间先以默认进度兜底，避免首次拿到 bundle 瞬间进度子字段为空
+    setProgress((prev) =>
+      prev && typeof prev.checkedTasks === "object" && prev.checkedTasks !== null && prev.currentChapter
+        ? prev
+        : createDefaultProgress(bundle)
+    );
     try {
       const res = await fetchGameSlots(bundle.game.slug);
       const list = res.slots || [];

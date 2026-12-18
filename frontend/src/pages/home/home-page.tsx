@@ -341,6 +341,48 @@ export function HomePage() {
           </div>
         )}
       </section>
+
+      {/* 首页底部版本与备案信息栏 */}
+      <footer className="border-t border-[var(--qg-border)] pt-5 text-xs text-[var(--qg-muted)]">
+        <div className="flex flex-col items-center justify-between gap-2.5 text-center sm:flex-row sm:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 sm:justify-start">
+            <span>{siteConfig.footerText || siteConfig.siteTitle || "QuestGlass · 琉璃路书"}</span>
+            {siteConfig.appVersion && (
+              <>
+                <span className="opacity-35">·</span>
+                <span className="rounded-full border border-[var(--qg-border)] bg-[var(--qg-raised)] px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                  版本 {siteConfig.appVersion}
+                </span>
+              </>
+            )}
+          </div>
+
+          {(siteConfig.icpNumber || siteConfig.policeNumber) && (
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-end">
+              {siteConfig.icpNumber && (
+                <a
+                  href="https://beian.miit.gov.cn/"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="transition hover:text-slate-200 hover:underline"
+                >
+                  {siteConfig.icpNumber}
+                </a>
+              )}
+              {siteConfig.policeNumber && (
+                <a
+                  href={`https://beian.mps.gov.cn/#/query/webSearch?code=${siteConfig.policeNumber.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="transition hover:text-slate-200 hover:underline"
+                >
+                  {siteConfig.policeNumber}
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </footer>
     </div>
   );
 }

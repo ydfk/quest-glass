@@ -21,6 +21,10 @@ func GetSiteConfig(_ context.Context, _ *struct{}) (*SiteConfigOutput, error) {
 		AllowUserCustomInput: service.IsUserCustomInputAllowed(),
 		CaptchaProvider:      effectiveCaptcha,
 		TurnstileSiteKey:     siteKey,
+		AppVersion:           service.AppVersion,
+		IcpNumber:            service.GetSettingString(setting.KeyIcpNumber, ""),
+		PoliceNumber:         service.GetSettingString(setting.KeyPoliceNumber, ""),
+		FooterText:           service.GetSettingString(setting.KeyFooterText, ""),
 	}
 	return out, nil
 }

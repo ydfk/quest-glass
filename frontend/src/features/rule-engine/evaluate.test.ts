@@ -186,4 +186,15 @@ describe("GTA6 跨模块统一联动", () => {
     const m108 = gtaBundle.tasks.find((t) => t.key === "m108")!;
     expect(m108.rulePayload?.isIrreversible).toBe(true);
   });
+
+  it("当 progress 尚未水合（空对象或缺少 checkedTasks）时，taskDone 与任务联动不会崩溃", () => {
+    const emptyProgress = {} as unknown as ReturnType<typeof createDefaultProgress>;
+    const ev = createRuleEvaluator(gtaBundle, emptyProgress);
+    const m001 = gtaBundle.tasks.find((t) => t.key === "m001")!;
+    expect(ev.taskDone(m001)).toBe(false);
+    expect(ev.taskVisible(m001)).toBe(true);
+
+    const toggled = applyTaskToggleWithSync(gtaBundle, emptyProgress, m001, true);
+    expect(toggled.nextState.checkedTasks.m001).toBe(true);
+  });
 });

@@ -319,6 +319,10 @@ export interface SiteConfig {
   allowUserCustomInput?: boolean;
   captchaProvider?: CaptchaProvider;
   turnstileSiteKey?: string;
+  appVersion?: string;
+  icpNumber?: string;
+  policeNumber?: string;
+  footerText?: string;
 }
 
 export interface AdminSiteSettings extends SiteConfig {

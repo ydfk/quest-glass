@@ -15,6 +15,7 @@ FROM golang:1.25-alpine AS backend-builder
 
 ARG GOPROXY=https://proxy.golang.org,direct
 ARG APK_MIRROR=dl-cdn.alpinelinux.org
+ARG APP_VERSION=v1.2.1
 ENV GOPROXY=$GOPROXY
 
 WORKDIR /app/backend
@@ -29,7 +30,7 @@ RUN go mod download
 COPY backend/ ./
 COPY --from=frontend-builder /app/frontend/dist ./internal/webdist/dist
 
-RUN CGO_ENABLED=1 GOOS=linux go build -trimpath -ldflags="-s -w" -o questglass ./cmd
+RUN CGO_ENABLED=1 GOOS=linux go build -trimpath -ldflags="-s -w -X questglass/internal/service.AppVersion=${APP_VERSION}" -o questglass ./cmd
 
 # 阶段三：精简运行镜像
 FROM alpine:3.23
