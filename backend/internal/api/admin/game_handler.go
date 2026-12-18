@@ -9,6 +9,7 @@ import (
 	"questglass/internal/api/auth"
 	gameModel "questglass/internal/model/game"
 	progressModel "questglass/internal/model/progress"
+	"questglass/internal/seed"
 	"questglass/internal/service"
 	"questglass/pkg/db"
 
@@ -24,6 +25,9 @@ func ListAllGames(ctx context.Context, _ *struct{}) (*GamesOutput, error) {
 	games, err := service.ListGames(false)
 	if err != nil {
 		return nil, huma.Error500InternalServerError("查询游戏列表失败")
+	}
+	for i := range games {
+		enrichGameSummaryWithSeed(&games[i])
 	}
 	out := &GamesOutput{}
 	out.Body.Games = games
@@ -208,6 +212,51 @@ func ImportBundle(ctx context.Context, input *ImportBundleInput) (*ImportBundleO
 	return out, nil
 }
 
+func SyncBuiltInSeed(ctx context.Context, input *GameIDInput) (*ImportBundleOutput, error) {
+	if _, err := auth.RequireAdmin(ctx); err != nil {
+		return nil, err
+	}
+	gameID, err := uuid.Parse(input.ID)
+	if err != nil {
+		return nil, huma.Error400BadRequest("无效的游戏 ID")
+	}
+
+	var g gameModel.Game
+	if err := db.DB.First(&g, "id = ?", gameID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, huma.Error404NotFound("游戏不存在")
+		}
+		return nil, huma.Error500InternalServerError("查询游戏失败")
+	}
+
+	saved, err := seed.SyncBuiltInSeed(g.Slug)
+	if err != nil {
+		if errors.Is(err, seed.ErrBuiltInSeedNotFound) {
+			return nil, huma.Error404NotFound("当前游戏没有对应的镜像内置攻略包")
+		}
+		return nil, huma.Error500InternalServerError("同步内置攻略包失败: " + err.Error())
+	}
+
+	summaryOut, err := summaryOutputByID(saved.Id)
+	if err != nil {
+		return nil, err
+	}
+	out := &ImportBundleOutput{}
+	out.Body.Game = summaryOut.Body
+	out.Body.Message = "已按镜像内置攻略包完成同步（玩家存档已完整保留）"
+	return out, nil
+}
+
+func enrichGameSummaryWithSeed(summary *service.GameSummary) {
+	if summary == nil {
+		return
+	}
+	builtInVer, exists := seed.BuiltInSeedVersion(summary.Slug)
+	summary.HasBuiltInSeed = exists
+	summary.BuiltInSeedVersion = builtInVer
+	summary.HasSeedUpdate = exists && builtInVer > summary.SeedVersion
+}
+
 func summaryOutputByID(gameID uuid.UUID) (*GameSummaryOutput, error) {
 	games, err := service.ListGames(false)
 	if err != nil {
@@ -215,6 +264,7 @@ func summaryOutputByID(gameID uuid.UUID) (*GameSummaryOutput, error) {
 	}
 	for _, item := range games {
 		if item.ID == gameID {
+			enrichGameSummaryWithSeed(&item)
 			return &GameSummaryOutput{Body: item}, nil
 		}
 	}

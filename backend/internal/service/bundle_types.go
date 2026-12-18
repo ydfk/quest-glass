@@ -22,8 +22,12 @@ type GameSummary struct {
 	ThemeConfig    gameModel.ThemeConfig     `json:"themeConfig"`
 	ModulesConfig  gameModel.ModulesConfig   `json:"modulesConfig"`
 	StateAxes      []gameModel.StateAxisConfig `json:"stateAxes"`
-	ContentVersion int                       `json:"contentVersion"`
-	Counts         GameResourceCounts        `json:"counts"`
+	ContentVersion     int                         `json:"contentVersion"`
+	SeedVersion        int                         `json:"seedVersion,omitempty"`
+	HasBuiltInSeed     bool                        `json:"hasBuiltInSeed,omitempty"`
+	BuiltInSeedVersion int                         `json:"builtInSeedVersion,omitempty"`
+	HasSeedUpdate      bool                        `json:"hasSeedUpdate,omitempty"`
+	Counts             GameResourceCounts          `json:"counts"`
 }
 
 type GameResourceCounts struct {

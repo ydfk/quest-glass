@@ -60,6 +60,10 @@ export interface GameSummary {
   modulesConfig: ModulesConfig;
   stateAxes: StateAxisConfig[];
   contentVersion: number;
+  seedVersion?: number;
+  hasBuiltInSeed?: boolean;
+  builtInSeedVersion?: number;
+  hasSeedUpdate?: boolean;
   counts: GameResourceCounts;
 }
 

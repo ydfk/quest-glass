@@ -104,6 +104,15 @@ func RegisterRoutes(api huma.API) {
 		Security:    sec,
 	}, ImportBundle)
 
+	huma.Register(api, huma.Operation{
+		OperationID: "admin-sync-built-in-seed",
+		Method:      http.MethodPost,
+		Path:        "/api/admin/games/{id}/sync-seed",
+		Summary:     "按镜像内置种子包手动覆盖同步指定游戏",
+		Tags:        []string{"管理后台"},
+		Security:    sec,
+	}, SyncBuiltInSeed)
+
 	// 游戏子资源可视化 CRUD
 	huma.Register(api, huma.Operation{
 		OperationID:   "admin-create-game-resource",

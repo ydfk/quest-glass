@@ -108,6 +108,7 @@ export function AdminGameEditorPage() {
         gameId={id}
         resource={activeResource}
         items={items}
+        chapters={bundle.chapters || []}
         onRefresh={loadBundle}
       />
     </div>

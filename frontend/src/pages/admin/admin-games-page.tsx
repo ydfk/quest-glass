@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Download, Edit3, FolderEdit, Plus, Trash2, Upload } from "lucide-react";
+import { Download, Edit3, FileUp, FolderEdit, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +22,7 @@ import {
   exportAdminGameBundle,
   fetchAdminGames,
   importAdminGameBundle,
+  syncAdminGameSeed,
   updateAdminGame,
 } from "@/lib/api/admin";
 import type { GameBundle, GameMetaBundle, GameStatus, GameSummary, ModulesConfig } from "@/types/game";
@@ -97,6 +98,28 @@ const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
   hidden: { text: "已隐藏", cls: "bg-slate-500/30 text-slate-300" },
 };
 
+// 剥离数据库内部 UUID 与运行期版本号，使导出的 JSON 与仓库内置种子格式保持一致，便于 AI 编辑或直接归档到 Git
+function omitItemId<T extends { id?: string }>(item: T): Omit<T, "id"> {
+  const { id: _id, ...rest } = item;
+  return rest;
+}
+
+function stripBundleDbIds(bundle: GameBundle): GameBundle {
+  const { id: _gameId, contentVersion: _cv, ...cleanGame } = bundle.game;
+  return {
+    game: cleanGame,
+    chapters: (bundle.chapters || []).map(omitItemId),
+    areas: (bundle.areas || []).map(omitItemId),
+    capabilities: (bundle.capabilities || []).map(omitItemId),
+    categories: (bundle.categories || []).map(omitItemId),
+    collectibles: (bundle.collectibles || []).map(omitItemId),
+    tasks: (bundle.tasks || []).map(omitItemId),
+    trophies: (bundle.trophies || []).map(omitItemId),
+    eggs: (bundle.eggs || []).map(omitItemId),
+    guides: (bundle.guides || []).map(omitItemId),
+  };
+}
+
 export function AdminGamesPage() {
   const navigate = useNavigate();
   const [games, setGames] = useState<GameSummary[]>([]);
@@ -126,6 +149,9 @@ export function AdminGamesPage() {
   const [importOverwrite, setImportOverwrite] = useState(true);
   const [importText, setImportText] = useState("");
   const [saving, setSaving] = useState(false);
+  const [busyGameId, setBusyGameId] = useState<string | null>(null);
+  const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadTargetRef = useRef<GameSummary | null>(null);
 
   async function loadGames() {
     setLoading(true);
@@ -231,15 +257,81 @@ export function AdminGamesPage() {
   async function handleExport(g: GameSummary) {
     try {
       const bundle = await exportAdminGameBundle(g.id);
-      const blob = new Blob([JSON.stringify(bundle, null, 2) + "\n"], { type: "application/json" });
+      const cleanBundle = stripBundleDbIds(bundle);
+      const blob = new Blob([JSON.stringify(cleanBundle, null, 2) + "\n"], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${g.slug}-bundle.json`;
+      a.download = `${g.slug}.json`;
       a.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success(`已导出纯净攻略包 ${g.slug}.json`);
     } catch {
       toast.error("导出攻略包失败");
+    }
+  }
+
+  function triggerUploadForGame(g: GameSummary) {
+    uploadTargetRef.current = g;
+    if (uploadInputRef.current) {
+      uploadInputRef.current.value = "";
+      uploadInputRef.current.click();
+    }
+  }
+
+  async function handleUploadFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    const target = uploadTargetRef.current;
+    e.target.value = "";
+    if (!file || !target) return;
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as GameBundle;
+      const incomingSlug = parsed?.game?.slug?.trim();
+      if (!incomingSlug) {
+        toast.error("JSON 缺少 game.slug 字段，请检查文件是否为有效的攻略包");
+        return;
+      }
+      if (incomingSlug !== target.slug) {
+        toast.error(`文件标识为 "${incomingSlug}"，与当前游戏 "${target.slug}" 不一致，已取消上传`);
+        return;
+      }
+      const confirmed = window.confirm(
+        `确定使用 ${file.name} 热更新《${target.title}》的线上攻略内容吗？\n\n现有玩家存档与勾选进度会完整保留，前台刷新即可看到最新文本。`
+      );
+      if (!confirmed) return;
+
+      setBusyGameId(target.id);
+      const res = await importAdminGameBundle(parsed, true);
+      toast.success(res.message || `《${target.title}》已热更新`);
+      await loadGames();
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "上传失败，请确认 JSON 语法正确且符合攻略包格式");
+    } finally {
+      setBusyGameId(null);
+      uploadTargetRef.current = null;
+    }
+  }
+
+  async function handleSyncBuiltInSeed(g: GameSummary) {
+    const actionText = g.hasSeedUpdate
+      ? `将《${g.title}》同步至镜像内置包 v${g.builtInSeedVersion}`
+      : `用镜像内置包恢复《${g.title}》`;
+    const confirmed = window.confirm(
+      `确定${actionText}吗？\n\n这会用当前镜像内置的攻略数据包覆盖线上后台修改，但所有玩家的云端存档与勾选进度都会完整保留。`
+    );
+    if (!confirmed) return;
+
+    setBusyGameId(g.id);
+    try {
+      const res = await syncAdminGameSeed(g.id);
+      toast.success(res.message || "已同步镜像内置攻略包");
+      await loadGames();
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "同步内置攻略包失败");
+    } finally {
+      setBusyGameId(null);
     }
   }
 
@@ -275,6 +367,13 @@ export function AdminGamesPage() {
 
   return (
     <div className="space-y-5">
+      <input
+        ref={uploadInputRef}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        onChange={(e) => void handleUploadFileChange(e)}
+      />
       <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5 sm:p-6">
         <div>
           <h1 className="text-xl font-bold text-white">游戏与攻略配置</h1>
@@ -315,6 +414,11 @@ export function AdminGamesPage() {
                     <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${st.cls}`}>
                       {st.text}
                     </span>
+                    {g.hasSeedUpdate && (
+                      <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
+                        镜像内置包有更新 (v{g.builtInSeedVersion})
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-slate-400">
                     {g.subtitle} · {g.platforms || "全平台"} · 章节 {g.counts.chapters} / 任务 {g.counts.tasks} / 收集{" "}
@@ -342,9 +446,44 @@ export function AdminGamesPage() {
                     <Edit3 className="h-3.5 w-3.5" />
                     配置
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => void handleExport(g)} title="导出 JSON 包">
-                    <Download className="h-4 w-4" />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => triggerUploadForGame(g)}
+                    disabled={busyGameId === g.id}
+                    className="gap-1.5"
+                    title="上传修改后的 JSON 文件直接热更新线上内容"
+                  >
+                    <FileUp className="h-3.5 w-3.5" />
+                    {busyGameId === g.id ? "更新中..." : "上传 JSON"}
                   </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => void handleExport(g)}
+                    className="gap-1"
+                    title="导出纯净 JSON 包（无数据库 UUID，适合直接发给 AI 编辑）"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    导出
+                  </Button>
+                  {g.hasBuiltInSeed && (
+                    <Button
+                      size="sm"
+                      variant={g.hasSeedUpdate ? "secondary" : "ghost"}
+                      onClick={() => void handleSyncBuiltInSeed(g)}
+                      disabled={busyGameId === g.id}
+                      className={
+                        g.hasSeedUpdate
+                          ? "gap-1.5 border border-amber-400/40 bg-amber-500/20 text-amber-100 hover:bg-amber-500/30"
+                          : "gap-1 text-slate-300"
+                      }
+                      title="手动用镜像内置数据包覆盖同步（线上升级不再自动覆盖）"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      {g.hasSeedUpdate ? `同步内置包 v${g.builtInSeedVersion}` : "恢复内置包"}
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"

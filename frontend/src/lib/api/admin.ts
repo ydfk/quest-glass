@@ -53,6 +53,11 @@ export const importAdminGameBundle = (bundle: GameBundle, overwrite: boolean) =>
     bundle,
   });
 
+export const syncAdminGameSeed = (id: string) =>
+  alovaInstance.Post<{ game: GameSummary; message: string }>(
+    `/admin/games/${encodeURIComponent(id)}/sync-seed`
+  );
+
 export const createGameResource = (gameId: string, resource: ResourceKind, payload: Record<string, unknown>) =>
   alovaInstance.Post<Record<string, unknown>>(
     `/admin/games/${encodeURIComponent(gameId)}/${resource}`,

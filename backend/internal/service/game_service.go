@@ -47,6 +47,7 @@ func loadResourceCounts(gameID uuid.UUID) GameResourceCounts {
 }
 
 func toGameSummary(g gameModel.Game, counts GameResourceCounts) GameSummary {
+	ruleMeta := unmarshalJSON(g.RuleMetaJSON, map[string]any{})
 	return GameSummary{
 		ID:             g.Id,
 		Slug:           g.Slug,
@@ -61,7 +62,28 @@ func toGameSummary(g gameModel.Game, counts GameResourceCounts) GameSummary {
 		ModulesConfig:  unmarshalJSON(g.ModulesConfigJSON, gameModel.ModulesConfig{Route: true, Tasks: true}),
 		StateAxes:      unmarshalJSON(g.StateAxesJSON, []gameModel.StateAxisConfig{}),
 		ContentVersion: g.ContentVersion,
+		SeedVersion:    extractMetaSeedVersion(ruleMeta),
 		Counts:         counts,
+	}
+}
+
+func extractMetaSeedVersion(meta map[string]any) int {
+	if meta == nil {
+		return 0
+	}
+	raw, ok := meta["seedVersion"]
+	if !ok || raw == nil {
+		return 0
+	}
+	switch v := raw.(type) {
+	case float64:
+		return int(v)
+	case int:
+		return v
+	case int64:
+		return int(v)
+	default:
+		return 0
 	}
 }
 

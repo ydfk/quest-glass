@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Edit3, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import {
   updateGameResource,
   type ResourceKind,
 } from "@/lib/api/admin";
+import type { ChapterItem } from "@/types/game";
 
 interface FieldDef {
   name: string;
@@ -64,6 +65,7 @@ const RESOURCE_FIELDS: Record<ResourceKind, FieldDef[]> = {
       options: [
         { value: "story", label: "主线" },
         { value: "side", label: "支线" },
+        { value: "stranger", label: "陌生人/角色线" },
         { value: "recommended", label: "推荐" },
         { value: "collect", label: "收集" },
       ],
@@ -100,6 +102,12 @@ const RESOURCE_FIELDS: Record<ResourceKind, FieldDef[]> = {
     { name: "chapterKey", label: "所属章节 key", type: "text" },
     { name: "title", label: "点位名称", type: "text" },
     { name: "englishTitle", label: "英文原名", type: "text" },
+    {
+      name: "typeLabel",
+      label: "物品类型标签",
+      type: "text",
+      placeholder: "如：杂志/书籍读物、武器变体、限定配饰",
+    },
     { name: "hint", label: "位置与获取说明", type: "textarea" },
     { name: "age", label: "时期 (c/a/e)", type: "text" },
     { name: "period", label: "时段 (d/n/dawn)", type: "text" },
@@ -121,6 +129,7 @@ const RESOURCE_FIELDS: Record<ResourceKind, FieldDef[]> = {
   ],
   eggs: [
     { name: "key", label: "彩蛋 key", type: "text", required: true },
+    { name: "progressKey", label: "存档进度 key（可选，默认同 key）", type: "text" },
     { name: "chapterKey", label: "所属章节 key", type: "text" },
     { name: "title", label: "彩蛋标题", type: "text", required: true },
     { name: "region", label: "触发区域", type: "text" },
@@ -138,6 +147,8 @@ const RESOURCE_FIELDS: Record<ResourceKind, FieldDef[]> = {
     { name: "reward", label: "奖励", type: "textarea" },
     { name: "deadline", label: "截止条件", type: "textarea" },
     { name: "trigger", label: "触发与解法", type: "textarea" },
+    { name: "trophyKeys", label: "关联奖杯 key 数组 JSON", type: "json" },
+    { name: "sources", label: "出处链接数组 JSON", type: "json" },
     { name: "sortOrder", label: "排序", type: "number" },
   ],
   capabilities: [
@@ -167,10 +178,26 @@ const RESOURCE_FIELDS: Record<ResourceKind, FieldDef[]> = {
   ],
 };
 
+const JSON_ARRAY_FIELDS = new Set(["links", "trophyKeys", "sources"]);
+const CHAPTER_FILTERABLE_RESOURCES = new Set<ResourceKind>(["tasks", "collectibles", "eggs"]);
+
+function parseRulePayloadSafe(raw: string | undefined): Record<string, unknown> | null {
+  try {
+    const parsed = JSON.parse(raw || "{}");
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 interface ResourceEditorPanelProps {
   gameId: string;
   resource: ResourceKind;
   items: Array<Record<string, unknown>>;
+  chapters?: ChapterItem[];
   onRefresh: () => Promise<void>;
 }
 
@@ -178,9 +205,11 @@ export function ResourceEditorPanel({
   gameId,
   resource,
   items,
+  chapters = [],
   onRefresh,
 }: ResourceEditorPanelProps) {
   const [query, setQuery] = useState("");
+  const [chapterFilter, setChapterFilter] = useState("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [formState, setFormState] = useState<Record<string, unknown>>({});
@@ -188,24 +217,35 @@ export function ResourceEditorPanel({
   const [saving, setSaving] = useState(false);
 
   const fields = RESOURCE_FIELDS[resource];
+  const supportsChapterFilter = CHAPTER_FILTERABLE_RESOURCES.has(resource) && chapters.length > 0;
+
+  useEffect(() => {
+    setChapterFilter("all");
+  }, [resource]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return items;
     return items.filter((item) => {
-      const hay = `${item.key || ""} ${item.title || ""} ${item.name || ""} ${item.hint || ""}`.toLowerCase();
+      if (supportsChapterFilter && chapterFilter !== "all") {
+        if (String(item.chapterKey || "") !== chapterFilter) return false;
+      }
+      if (!q) return true;
+      const hay = `${item.key || ""} ${item.title || ""} ${item.name || ""} ${item.typeLabel || ""} ${item.hint || ""}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [items, query]);
+  }, [items, query, chapterFilter, supportsChapterFilter]);
 
   function openCreate() {
     setEditingItemId(null);
     const initial: Record<string, unknown> = { sortOrder: items.length };
+    if (supportsChapterFilter && chapterFilter !== "all") {
+      initial.chapterKey = chapterFilter;
+    }
     const buffers: Record<string, string> = {};
     for (const f of fields) {
       if (f.type === "select" && f.options?.[0]) initial[f.name] = f.options[0].value;
       if (f.type === "checkbox") initial[f.name] = false;
-      if (f.type === "json") buffers[f.name] = f.name === "links" ? "[]" : "{}";
+      if (f.type === "json") buffers[f.name] = JSON_ARRAY_FIELDS.has(f.name) ? "[]" : "{}";
     }
     setFormState(initial);
     setJsonBuffers(buffers);
@@ -218,13 +258,35 @@ export function ResourceEditorPanel({
     const buffers: Record<string, string> = {};
     for (const f of fields) {
       if (f.type === "json") {
-        buffers[f.name] = JSON.stringify(item[f.name] ?? (f.name === "links" ? [] : {}), null, 2);
+        buffers[f.name] = JSON.stringify(
+          item[f.name] ?? (JSON_ARRAY_FIELDS.has(f.name) ? [] : {}),
+          null,
+          2
+        );
       }
     }
     setFormState(next);
     setJsonBuffers(buffers);
     setDialogOpen(true);
   }
+
+  function updateTaskRuleField(key: string, value: unknown) {
+    setJsonBuffers((prev) => {
+      const parsed = parseRulePayloadSafe(prev.rulePayload) || {};
+      const next = { ...parsed };
+      if (value === false || value === "" || value === undefined || value === null) {
+        delete next[key];
+      } else {
+        next[key] = value;
+      }
+      return {
+        ...prev,
+        rulePayload: JSON.stringify(next, null, 2),
+      };
+    });
+  }
+
+  const parsedTaskRule = resource === "tasks" ? parseRulePayloadSafe(jsonBuffers.rulePayload) : null;
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -279,10 +341,25 @@ export function ResourceEditorPanel({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索 key、标题或提示内容..."
+            placeholder="搜索 key、标题、类型或提示内容..."
             className="glass-input pl-9"
           />
         </div>
+        {supportsChapterFilter && (
+          <select
+            value={chapterFilter}
+            onChange={(e) => setChapterFilter(e.target.value)}
+            className="glass-input h-9 max-w-[220px] rounded-xl px-3 text-xs"
+            aria-label="按章节筛选"
+          >
+            <option value="all">全部章节</option>
+            {chapters.map((ch) => (
+              <option key={ch.key} value={ch.key}>
+                {ch.title} ({ch.key})
+              </option>
+            ))}
+          </select>
+        )}
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs text-slate-400">共 {filtered.length} 项</span>
           <Button size="sm" onClick={openCreate} className="gap-1.5">
@@ -313,9 +390,24 @@ export function ResourceEditorPanel({
                   {Boolean(item.areaKey) && (
                     <span className="text-[11px] text-slate-400">区:{String(item.areaKey)}</span>
                   )}
+                  {Boolean(item.typeLabel) && (
+                    <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-200">
+                      {String(item.typeLabel)}
+                    </span>
+                  )}
                   {item.isMissable === true && (
                     <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-200">
                       易错过
+                    </span>
+                  )}
+                  {Boolean((item.rulePayload as Record<string, unknown> | undefined)?.isIrreversible) && (
+                    <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] text-rose-200">
+                      不可逆
+                    </span>
+                  )}
+                  {Boolean((item.rulePayload as Record<string, unknown> | undefined)?.affectsEnding) && (
+                    <span className="rounded bg-fuchsia-500/20 px-1.5 py-0.5 text-[10px] text-fuchsia-200">
+                      影响结局
                     </span>
                   )}
                 </div>
@@ -392,16 +484,64 @@ export function ResourceEditorPanel({
               }
               if (f.type === "json") {
                 return (
-                  <div key={f.name} className="space-y-1">
-                    <Label>{f.label}</Label>
-                    <Textarea
-                      value={jsonBuffers[f.name] || ""}
-                      onChange={(e) =>
-                        setJsonBuffers((b) => ({ ...b, [f.name]: e.target.value }))
-                      }
-                      rows={4}
-                      className="glass-input font-mono text-xs"
-                    />
+                  <div key={f.name} className="space-y-2">
+                    {resource === "tasks" && f.name === "rulePayload" && (
+                      <div className="space-y-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+                        <p className="text-xs font-semibold text-slate-200">
+                          快捷标记（与下方规则 JSON 自动同步）
+                        </p>
+                        {parsedTaskRule ? (
+                          <div className="space-y-2.5">
+                            <label className="flex cursor-pointer items-center gap-2 text-xs text-rose-200">
+                              <Checkbox
+                                checked={Boolean(parsedTaskRule.isIrreversible)}
+                                onCheckedChange={(v) => updateTaskRuleField("isIrreversible", Boolean(v))}
+                              />
+                              <span>不可逆节点（进入/推进后无法回头或封锁前置内容）</span>
+                            </label>
+                            {Boolean(parsedTaskRule.isIrreversible) && (
+                              <Input
+                                value={String(parsedTaskRule.irreversibleNote || "")}
+                                onChange={(e) => updateTaskRuleField("irreversibleNote", e.target.value)}
+                                placeholder="不可逆警示语（如：推进后将封锁前序收集或支线）"
+                                className="glass-input text-xs"
+                              />
+                            )}
+
+                            <label className="flex cursor-pointer items-center gap-2 text-xs text-fuchsia-200">
+                              <Checkbox
+                                checked={Boolean(parsedTaskRule.affectsEnding)}
+                                onCheckedChange={(v) => updateTaskRuleField("affectsEnding", Boolean(v))}
+                              />
+                              <span>影响结局分歧</span>
+                            </label>
+                            {Boolean(parsedTaskRule.affectsEnding) && (
+                              <Input
+                                value={String(parsedTaskRule.endingNote || "")}
+                                onChange={(e) => updateTaskRuleField("endingNote", e.target.value)}
+                                placeholder="结局影响说明（如：此处的抉择决定最终结局走向）"
+                                className="glass-input text-xs"
+                              />
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-[11px] text-amber-300">
+                            当前规则 JSON 语法暂未闭合，请修正下方 JSON 后即可使用快捷标记。
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    <div className="space-y-1">
+                      <Label>{f.label}</Label>
+                      <Textarea
+                        value={jsonBuffers[f.name] || ""}
+                        onChange={(e) =>
+                          setJsonBuffers((b) => ({ ...b, [f.name]: e.target.value }))
+                        }
+                        rows={4}
+                        className="glass-input font-mono text-xs"
+                      />
+                    </div>
                   </div>
                 );
               }
