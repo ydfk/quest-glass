@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { Award, EyeOff, Search, Sparkles } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Award, EyeOff, Sparkles } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import type { GameBundle } from "@/types/game";
 import type { GameProgressState } from "@/features/progress/types";
 import type { SpoilerContext } from "@/features/rule-engine/spoiler";
+import { GuideSearch } from "./guide-search";
 import type { GuideDetailData } from "./detail-drawer";
 
 interface EggsViewProps {
@@ -93,13 +93,7 @@ export function EggsView({
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索彩蛋名称、地区或奖励..."
-            className="glass-input pl-9"
-          />
+          <GuideSearch query={query} onChange={setQuery} placeholder="搜索彩蛋名称、地区或奖励..." />
         </div>
 
         <select

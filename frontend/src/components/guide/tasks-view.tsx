@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import { Ban, EyeOff, Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Ban, EyeOff } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import type { GameBundle, TaskItem } from "@/types/game";
@@ -11,6 +10,10 @@ import {
   type LinkedProgressItem,
   type SpoilerContext,
 } from "@/features/rule-engine/spoiler";
+import { matchesTask } from "@/features/rule-engine/guide-search";
+import { getLinkedImpact } from "@/features/rule-engine/linked-impact";
+import { ImpactBadges, LinkedChecklist } from "./impact-badges";
+import { GuideSearch } from "./guide-search";
 import type { GuideDetailData } from "./detail-drawer";
 
 interface TasksViewProps {
@@ -74,14 +77,10 @@ export function TasksView({
         return false;
       }
       if (hideDone && evaluator.taskDone(task)) return false;
-      if (q) {
-        const hay = `${ch?.title || ""} ${task.title} ${task.introduction || ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
+      return Boolean(ch?.title.toLowerCase().includes(q)) || matchesTask(bundle, progress, task, q);
     });
     return { visibleTasks: list, spoilerHiddenCount: hidden };
-  }, [bundle.tasks, chapterMap, evaluator, spoilerCtx, kind, hideDone, query]);
+  }, [bundle, progress, chapterMap, evaluator, spoilerCtx, kind, hideDone, query]);
 
   return (
     <div className="glass-panel space-y-5 rounded-3xl p-5 sm:p-6">
@@ -114,13 +113,7 @@ export function TasksView({
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索任务名称或章节..."
-            className="glass-input pl-9"
-          />
+          <GuideSearch query={query} onChange={setQuery} placeholder="搜索任务、章节或关联条目" />
         </div>
 
         <select
@@ -195,11 +188,7 @@ export function TasksView({
                             易错过
                           </span>
                         )}
-                        {task.rulePayload?.affectsEnding && (
-                          <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] text-rose-200">
-                            影响结局
-                          </span>
-                        )}
+                        <ImpactBadges impact={getLinkedImpact(bundle, task.key)} />
                       </div>
                       {task.introduction && (
                         <p className="text-xs text-slate-400">{task.introduction}</p>
@@ -246,34 +235,7 @@ export function TasksView({
                   </div>
                 </div>
 
-                {linkedItems.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 border-t border-white/8 pt-2">
-                    <span className="text-[11px] font-medium text-amber-200/90">关联条目：</span>
-                    {linkedItems.map((item) => (
-                      <label
-                        key={`${item.kind}-${item.key}`}
-                        title={item.hint || item.title}
-                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] transition ${
-                          item.checked
-                            ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
-                            : "border-white/15 bg-black/30 text-slate-200 hover:border-amber-300/40"
-                        }`}
-                      >
-                        <Checkbox
-                          checked={item.checked}
-                          onCheckedChange={(v) => onToggleLinkedItem(item, Boolean(v))}
-                          className="h-3.5 w-3.5"
-                        />
-                        <span className={`rounded px-1.5 text-[10px] ${item.badgeClass}`}>
-                          {item.typeLabel}
-                        </span>
-                        <span className={item.checked ? "line-through opacity-75" : ""}>
-                          {item.title}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                )}
+                <LinkedChecklist items={linkedItems} onToggle={onToggleLinkedItem} />
               </div>
             );
           })

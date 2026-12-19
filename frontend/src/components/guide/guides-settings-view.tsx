@@ -3,9 +3,11 @@ import { toast } from "sonner";
 import { Download, ExternalLink, Eye, EyeOff, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import type { GameBundle } from "@/types/game";
+import type { GameBundle, GuideItem } from "@/types/game";
 import type { GameNotesMap, GameProgressState } from "@/features/progress/types";
 import { buildExportPackage, parseImportedProgress } from "@/features/progress/legacy-importer";
+import { matchesQuery } from "@/features/rule-engine/guide-search";
+import { GuideSearch } from "./guide-search";
 
 interface GuidesSettingsViewProps {
   bundle: GameBundle;
@@ -29,8 +31,23 @@ export function GuidesSettingsView({
   const isOcarina = bundle.game.ruleMeta?.engine === "zelda-oot";
   const spoilerFree = progress.preferences.spoilerFree !== false;
 
-  const tipGuides = bundle.guides.filter((g) => g.section !== "sources");
-  const sourceGuides = bundle.guides.filter((g) => g.section === "sources");
+  const [query, setQuery] = useState("");
+  function isHidden(guide: GuideItem) {
+    return (
+      spoilerFree &&
+      guide.section !== "sources" &&
+      !revealedGuides[guide.key] &&
+      (guide.key.includes("ending") || guide.key.includes("missable") || guide.title.includes("结局"))
+    );
+  }
+
+  const guides = bundle.guides.filter((guide) => {
+    if (matchesQuery(query, guide.title)) return true;
+    if (isHidden(guide)) return false;
+    return matchesQuery(query, guide.content, ...(guide.links || []).map((link) => link.label));
+  });
+  const tipGuides = guides.filter((g) => g.section !== "sources");
+  const sourceGuides = guides.filter((g) => g.section === "sources");
 
   function handleExport() {
     const pkg = buildExportPackage(bundle.game.slug, progress, notes);
@@ -149,13 +166,12 @@ export function GuidesSettingsView({
       </section>
 
       {/* 游玩技巧与指引 */}
+      {bundle.guides.length > 0 && (
+        <GuideSearch query={query} onChange={setQuery} placeholder="搜索技巧、攻略或参考资料" />
+      )}
+      {query && !guides.length && <p className="text-sm text-slate-400">没有匹配的攻略或资料。</p>}
       {tipGuides.map((guide) => {
-        const hasSpoiler =
-          spoilerFree &&
-          !revealedGuides[guide.key] &&
-          (guide.key.includes("ending") ||
-            guide.key.includes("missable") ||
-            guide.title.includes("结局"));
+        const hasSpoiler = isHidden(guide);
         return (
           <section key={guide.key} className="glass-panel space-y-2.5 rounded-3xl p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">

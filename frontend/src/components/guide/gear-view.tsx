@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Eye, Wrench } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import type { GameBundle } from "@/types/game";
 import type { GameProgressState } from "@/features/progress/types";
 import type { createRuleEvaluator } from "@/features/rule-engine/evaluate";
+import { matchesQuery } from "@/features/rule-engine/guide-search";
+import { GuideSearch } from "./guide-search";
 
 interface GearViewProps {
   bundle: GameBundle;
@@ -20,9 +23,13 @@ export function GearView({
   onToggleCapability,
   onRevealCapability,
 }: GearViewProps) {
-  const unlockedCaps = bundle.capabilities.filter(
-    (c) => evaluator.chapterReached(c.firstChapterKey) || evaluator.known(c.key)
-  );
+  const [query, setQuery] = useState("");
+  const unlockedCaps = bundle.capabilities.filter((item) => {
+    const owned = evaluator.known(item.key);
+    if (!owned && !evaluator.chapterReached(item.firstChapterKey)) return false;
+    const revealed = owned || progress.revealedCapabilities[item.key];
+    return matchesQuery(query, revealed ? item.name : "待登记条件");
+  });
 
   const milestones = bundle.game.ruleMeta?.milestones || [];
   const skullCount = evaluator.collectedCount("skulls");
@@ -50,6 +57,8 @@ export function GearView({
           </p>
         </div>
 
+        <GuideSearch query={query} onChange={setQuery} placeholder="搜索已揭示的道具或条件" />
+        {!unlockedCaps.length && <p className="text-sm text-slate-400">没有匹配的道具或条件。</p>}
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {unlockedCaps.map((item) => {
             const owned = evaluator.known(item.key);

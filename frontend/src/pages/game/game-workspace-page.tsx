@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -37,6 +37,7 @@ import {
 } from "@/features/rule-engine/evaluate";
 import {
   getSpoilerContext,
+  getTaskLinkedItems,
   resolveLinkedProgressItem,
   type LinkedProgressItem,
 } from "@/features/rule-engine/spoiler";
@@ -59,6 +60,7 @@ export function GameWorkspacePage() {
   const { user, openAuthDialog } = useAuthStore();
   const { applyGameTheme } = useThemeStore();
 
+  const chapterHeader = useRef<HTMLElement>(null);
   const [bundle, setBundle] = useState<GameBundle | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
@@ -166,6 +168,10 @@ export function GameWorkspacePage() {
     ageAxis && (!ageAxis.unlockCapability || evaluator.known(ageAxis.unlockCapability))
   );
 
+  function scrollToChapter() {
+    requestAnimationFrame(() => chapterHeader.current?.scrollIntoView?.({ block: "start" }));
+  }
+
   function handleSelectChapter(chapterKey: string, regionKey?: string) {
     if (!bundle || !evaluator) return;
     const ch = bundle.chapters.find((c) => c.key === chapterKey);
@@ -182,6 +188,7 @@ export function GameWorkspacePage() {
       preferences: { ...prev.preferences, region: nextRegion },
     }));
     setActiveTab("route");
+    scrollToChapter();
   }
 
   function notifySyncSummary(summary: SyncChangeSummary | null) {
@@ -214,24 +221,27 @@ export function GameWorkspacePage() {
     const alert = checked ? task.rulePayload?.preCheckAlert : undefined;
     const isIrreversible = Boolean(task.rulePayload?.isIrreversible);
     if (checked && progress.checkedTasks[task.key] !== true) {
-      const pointKeys = alert && !alert.cueOnly ? alert.points || [] : [];
-      const hasMissing = pointKeys.some((pk) => {
-        const resolved = resolveLinkedProgressItem(bundle, progress, pk);
-        return resolved ? !resolved.checked : false;
-      });
-      if (alert && !alert.cueOnly && (alert.chapterEnd || isIrreversible || hasMissing)) {
+      const linkedItems = getTaskLinkedItems(bundle, progress, task);
+      const hasChecklist = linkedItems.length > 0;
+      const missing = linkedItems.filter((item) => !item.checked);
+      const needsReview = missing.some((item) =>
+        isIrreversible || alert?.chapterEnd || item.impact.affectsTrophy || item.impact.affectsEnding
+      );
+      // 关联项全部核对后直接推进。没有核对清单的独立不可逆警告仍保留。
+      const standaloneWarning = !hasChecklist && (isIrreversible || alert?.chapterEnd);
+      if (alert && !alert.cueOnly && (needsReview || standaloneWarning)) {
         setPendingAlert({
           taskKey: task.key,
           taskTitle: task.title,
           label: alert.label,
           detail: alert.detail,
-          pointKeys,
+          pointKeys: linkedItems.map((item) => item.key),
           isIrreversible,
           irreversibleNote: task.rulePayload?.irreversibleNote,
         });
         return;
       }
-      if (!alert && isIrreversible) {
+      if (!alert && isIrreversible && (!hasChecklist || missing.length > 0)) {
         setPendingAlert({
           taskKey: task.key,
           taskTitle: task.title,
@@ -353,6 +363,7 @@ export function GameWorkspacePage() {
       passedChapters: nextPassed,
       currentChapter: nextChapter.key,
     }));
+    scrollToChapter();
   }
 
   const tasksDoneCount = (bundle.tasks || []).filter((t) => evaluator.taskDone(t)).length;
@@ -572,17 +583,20 @@ export function GameWorkspacePage() {
       {/* 模块主体内容 */}
       {activeTab === "route" && (
         <RouteView
+          chapterHeader={chapterHeader}
+          key={`${activeSlotId}:${progress.currentChapter}:${progress.preferences.region || ""}:${evaluator.form}`}
           bundle={bundle}
           progress={progress}
           notes={notes}
           evaluator={evaluator}
           onSelectChapter={handleSelectChapter}
-          onSelectRegion={(rk) =>
+          onSelectRegion={(rk) => {
             updateProgress((prev) => ({
               ...prev,
               preferences: { ...prev.preferences, region: rk },
-            }))
-          }
+            }));
+            scrollToChapter();
+          }}
           onToggleTask={handleToggleTask}
           onToggleCollectible={handleToggleCollectible}
           onToggleEgg={handleToggleEgg}
@@ -618,6 +632,7 @@ export function GameWorkspacePage() {
 
       {activeTab === "collections" && (
         <CollectionsView
+          key={activeSlotId}
           bundle={bundle}
           progress={progress}
           evaluator={evaluator}

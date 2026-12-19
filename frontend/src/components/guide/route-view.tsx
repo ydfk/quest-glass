@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type Ref } from "react";
 import {
   AlertTriangle,
   Award,
@@ -26,10 +26,16 @@ import {
   type LinkedProgressItem,
   type SpoilerContext,
 } from "@/features/rule-engine/spoiler";
+import { getLinkedImpact } from "@/features/rule-engine/linked-impact";
+import { matchesPoint, matchesQuery, matchesTask } from "@/features/rule-engine/guide-search";
+import { GuideSearch } from "./guide-search";
+import { StoryList } from "./story-list";
+import { LinkedChecklist, ImpactBadges } from "./impact-badges";
 import type { GuideDetailData } from "./detail-drawer";
 import { useAuthStore } from "@/store/auth-store";
 
 interface RouteViewProps {
+  chapterHeader: Ref<HTMLElement>;
   bundle: GameBundle;
   progress: GameProgressState;
   notes: GameNotesMap;
@@ -55,9 +61,8 @@ const PERIOD_LABEL: Record<string, string> = {
   dawn: "黎明",
 };
 
-const STORY_SEGMENT_SIZE = 8;
-
 export function RouteView({
+  chapterHeader,
   bundle,
   progress,
   notes,
@@ -80,7 +85,8 @@ export function RouteView({
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
   const [revealedEndings, setRevealedEndings] = useState<Record<string, boolean>>({});
   const [gtaTopic, setGtaTopic] = useState<"story" | "side" | "point" | "limited">("story");
-  const [storySegment, setStorySegment] = useState(0);
+  const [chapterQuery, setChapterQuery] = useState("");
+  const [query, setQuery] = useState("");
   const [showCompletedFold, setShowCompletedFold] = useState(false);
 
   const chapter =
@@ -89,9 +95,16 @@ export function RouteView({
   const mainChapters = bundle.chapters.filter((c) => c.kind !== "side");
   const sideChapters = bundle.chapters.filter((c) => c.kind === "side");
 
+  function matchesChapter(item: GameBundle["chapters"][number]) {
+    if (!chapterQuery.trim()) return true;
+    if (!evaluator.chapterVisible(item) || spoilerCtx.isChapterSpoilerLocked(item.key)) return false;
+    return matchesQuery(chapterQuery, item.title, item.subtitle);
+  }
+  const matchingSides = sideChapters.filter(matchesChapter);
+
   const chapterTasks = useMemo(
-    () => bundle.tasks.filter((t) => t.chapterKey === chapter?.key),
-    [bundle.tasks, chapter?.key]
+    () => bundle.tasks.filter((t) => t.chapterKey === chapter?.key && matchesTask(bundle, progress, t, query)),
+    [bundle, progress, chapter?.key, query]
   );
 
   // 时之笛：按地区计算可收集数量角标
@@ -129,6 +142,9 @@ export function RouteView({
   const activeArea = bundle.areas.find((a) => a.key === activeRegionKey);
   const activeAreaStats = activeArea ? evaluator.areaProgress(activeArea) : null;
 
+  const readyPoints = activeAreaStats?.ready.filter((point) => matchesPoint(bundle, point, query)) || [];
+  const donePoints = activeAreaStats?.done.filter((point) => matchesPoint(bundle, point, query)) || [];
+
   // GTA6 / 标准模式子分类计算
   const storyTasks = useMemo(
     () => chapterTasks.filter((t) => t.taskType === "story"),
@@ -138,16 +154,6 @@ export function RouteView({
     () => chapterTasks.filter((t) => t.taskType !== "story"),
     [chapterTasks]
   );
-  const storySegments = useMemo(() => {
-    const segs: TaskItem[][] = [];
-    for (let i = 0; i < storyTasks.length; i += STORY_SEGMENT_SIZE) {
-      segs.push(storyTasks.slice(i, i + STORY_SEGMENT_SIZE));
-    }
-    return segs;
-  }, [storyTasks]);
-
-  const safeSegmentIdx = Math.min(storySegment, Math.max(0, storySegments.length - 1));
-
   const visibleCategorySet = useMemo(() => {
     const arr = progress.preferences.visibleCategories;
     if (Array.isArray(arr)) return new Set(arr);
@@ -157,14 +163,20 @@ export function RouteView({
   const chapterPoints = useMemo(
     () =>
       bundle.collectibles.filter(
-        (c) => c.chapterKey === chapter?.key && visibleCategorySet.has(c.categoryKey)
+        (c) => c.chapterKey === chapter?.key && visibleCategorySet.has(c.categoryKey) && matchesPoint(bundle, c, query)
       ),
-    [bundle.collectibles, chapter?.key, visibleCategorySet]
+    [bundle, chapter?.key, visibleCategorySet, query]
   );
 
   const chapterLimitedEggs = useMemo(
-    () => bundle.eggs.filter((e) => e.chapterKey === chapter?.key && e.status === "limited"),
-    [bundle.eggs, chapter?.key]
+    () =>
+      bundle.eggs.filter(
+        (e) =>
+          e.chapterKey === chapter?.key &&
+          e.status === "limited" &&
+          matchesQuery(query, e.title, e.region, e.reward)
+      ),
+    [bundle.eggs, chapter?.key, query]
   );
 
   // 本章影响结局的任务与不可逆节点
@@ -177,6 +189,12 @@ export function RouteView({
     [chapterTasks]
   );
   const missableSideTasks = useMemo(() => sideTasks.filter((t) => t.isMissable), [sideTasks]);
+
+  const limitedCount = new Set([
+    ...irreversibleTasks.map((t) => t.key),
+    ...endingTasks.map((t) => t.key),
+    ...missableSideTasks.map((t) => t.key),
+  ]).size + chapterPoints.filter((p) => p.isMissable).length + chapterLimitedEggs.length;
 
   const toggleHint = (key: string) =>
     setOpenHints((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -206,7 +224,7 @@ export function RouteView({
           isIrreversible ? "border-rose-400/40 bg-rose-950/20" : ""
         }`}
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
           <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
             <Checkbox
               checked={done}
@@ -274,7 +292,7 @@ export function RouteView({
             </div>
           </label>
 
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+          <div className="flex max-w-full flex-wrap items-center gap-1.5 sm:max-w-[45%] sm:justify-end">
             {alert && (
               <Button
                 size="sm"
@@ -364,32 +382,7 @@ export function RouteView({
         </div>
 
         {/* 关联防漏条目快捷勾选栏：无需跳转页面即可直接核对勾选 */}
-        {linkedItems.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-white/8 pt-2.5">
-            <span className="text-[11px] font-medium text-amber-200/90">关联条目（可直接勾选）：</span>
-            {linkedItems.map((item) => (
-              <label
-                key={`${item.kind}-${item.key}`}
-                title={item.hint || item.title}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
-                  item.checked
-                    ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
-                    : "border-white/15 bg-black/30 text-slate-200 hover:border-amber-300/40"
-                }`}
-              >
-                <Checkbox
-                  checked={item.checked}
-                  onCheckedChange={(v) => onToggleLinkedItem(item, Boolean(v))}
-                  className="h-3.5 w-3.5"
-                />
-                <span className={`rounded px-1.5 py-0.2 text-[10px] ${item.badgeClass}`}>
-                  {item.typeLabel}
-                </span>
-                <span className={item.checked ? "line-through opacity-75" : ""}>{item.title}</span>
-              </label>
-            ))}
-          </div>
-        )}
+        <LinkedChecklist items={linkedItems} onToggle={onToggleLinkedItem} />
 
         {hintOpen && task.hint && (
           <div className="mt-2.5 rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-xs leading-relaxed text-slate-200">
@@ -468,6 +461,7 @@ export function RouteView({
                 <span className={`text-sm font-medium ${done ? "line-through text-slate-400" : "text-slate-100"}`}>
                   {displayTitle}
                 </span>
+                <ImpactBadges impact={getLinkedImpact(bundle, entry.key)} />
                 {area && !evaluator.isOcarina && (
                   <span className="rounded-full bg-white/8 px-2 py-0.5 text-[10px] text-slate-300">
                     {area.title}
@@ -547,8 +541,17 @@ export function RouteView({
           </span>
         </div>
 
+        {bundle.chapters.length > 8 && (
+          <div className="mb-3">
+            <GuideSearch query={chapterQuery} onChange={setChapterQuery} placeholder="搜索已解锁章节或阶段" />
+          </div>
+        )}
         <nav className="subtle-scroll max-h-[65vh] space-y-1.5 overflow-y-auto pr-1.5">
+          {chapterQuery && !mainChapters.some(matchesChapter) && !matchingSides.length && (
+            <p className="px-2 py-3 text-xs text-slate-400">没有匹配的已解锁章节。</p>
+          )}
           {mainChapters.map((item, idx) => {
+            if (!matchesChapter(item)) return null;
             const visible = evaluator.chapterVisible(item);
             const spoilerLocked = !evaluator.isOcarina && spoilerCtx.isChapterSpoilerLocked(item.key);
             const active = item.key === chapter.key;
@@ -688,12 +691,12 @@ export function RouteView({
             );
           })}
 
-          {sideChapters.length > 0 && (
+          {matchingSides.length > 0 && (
             <>
               <div className="px-2 pt-3 pb-1 text-[11px] font-semibold text-[var(--qg-muted)]">
                 支线与回访
               </div>
-              {sideChapters.map((item) => {
+              {matchingSides.map((item) => {
                 const visible = evaluator.chapterVisible(item);
                 const active = item.key === chapter.key;
                 const cnt = (item.areaKeys || []).reduce(
@@ -755,9 +758,9 @@ export function RouteView({
       </aside>
 
       {/* 右侧核心内容区 */}
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-5">
         {/* 章节头部卡片 */}
-        <section className="glass-panel rounded-3xl p-5 sm:p-6">
+        <section ref={chapterHeader} className="glass-panel scroll-mt-24 rounded-3xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -815,6 +818,12 @@ export function RouteView({
             </div>
           </div>
         </section>
+
+        <GuideSearch
+          query={query}
+          onChange={setQuery}
+          placeholder={evaluator.isOcarina ? "搜索本阶段任务与当前地区收集" : "搜索本章任务、关联条目、收集或彩蛋"}
+        />
 
         {/* 分游戏引擎渲染任务区 */}
         {evaluator.isOcarina ? (
@@ -912,23 +921,23 @@ export function RouteView({
                 <div className="space-y-3">
                   <div className="space-y-2">
                     <p className="text-xs font-semibold" style={{ color: "var(--qg-secondary)" }}>
-                      当前可收集 ({activeAreaStats.ready.length})
+                      当前可收集 ({readyPoints.length})
                     </p>
-                    {activeAreaStats.ready.length > 0 ? (
-                      activeAreaStats.ready.map(renderCollectibleRow)
+                    {readyPoints.length > 0 ? (
+                      readyPoints.map(renderCollectibleRow)
                     ) : (
                       <p className="text-xs text-slate-400">当前条件和时期下暂无可收集项。</p>
                     )}
                   </div>
 
-                  {activeAreaStats.done.length > 0 && (
+                  {donePoints.length > 0 && (
                     <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
                       <button
                         type="button"
                         onClick={() => setShowCompletedFold((v) => !v)}
                         className="flex w-full items-center justify-between text-xs font-medium text-slate-200"
                       >
-                        <span>已收集项目 ({activeAreaStats.done.length})</span>
+                        <span>已收集项目 ({donePoints.length})</span>
                         {showCompletedFold ? (
                           <ChevronDown className="h-4 w-4" />
                         ) : (
@@ -937,7 +946,7 @@ export function RouteView({
                       </button>
                       {showCompletedFold && (
                         <div className="mt-3 space-y-2">
-                          {activeAreaStats.done.map(renderCollectibleRow)}
+                          {donePoints.map(renderCollectibleRow)}
                         </div>
                       )}
                     </div>
@@ -969,23 +978,13 @@ export function RouteView({
                   ["story", `主线流程 (${storyTasks.length})`],
                   ["side", `支线与陌生人 (${sideTasks.length})`],
                   ["point", `本章收集 (${chapterPoints.length})`],
-                  [
-                    "limited",
-                    `易错过与不可逆 (${
-                      new Set([
-                        ...irreversibleTasks.map((t) => t.key),
-                        ...endingTasks.map((t) => t.key),
-                        ...missableSideTasks.map((t) => t.key),
-                      ]).size +
-                      chapterPoints.filter((p) => p.isMissable).length +
-                      chapterLimitedEggs.length
-                    })`,
-                  ],
+                  ["limited", `易错过与不可逆 (${limitedCount})`],
                 ] as const
               ).map(([tabKey, label]) => (
                 <button
                   key={tabKey}
                   type="button"
+                  aria-pressed={gtaTopic === tabKey}
                   onClick={() => setGtaTopic(tabKey)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     gtaTopic === tabKey
@@ -1007,43 +1006,7 @@ export function RouteView({
             </div>
 
             {gtaTopic === "story" && (
-              <div className="space-y-3">
-                {storySegments.length > 1 && (
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {storySegments.map((seg, idx) => {
-                        const start = idx * STORY_SEGMENT_SIZE + 1;
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setStorySegment(idx)}
-                            className={`rounded-full border px-2.5 py-1 text-xs transition ${
-                              safeSegmentIdx === idx
-                                ? "font-medium"
-                                : "border-transparent bg-white/5 text-[var(--qg-muted)] hover:bg-white/10"
-                            }`}
-                            style={
-                              safeSegmentIdx === idx
-                                ? {
-                                    backgroundColor: "color-mix(in srgb, var(--qg-secondary) 20%, transparent)",
-                                    borderColor: "color-mix(in srgb, var(--qg-secondary) 48%, transparent)",
-                                    color: "var(--qg-secondary)",
-                                  }
-                                : undefined
-                            }
-                          >
-                            第 {start}-{start + seg.length - 1} 项
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-                <div className="space-y-2">
-                  {(storySegments[safeSegmentIdx] || []).map(renderTaskCard)}
-                </div>
-              </div>
+              <StoryList key={query} tasks={storyTasks} renderTask={renderTaskCard} />
             )}
 
             {gtaTopic === "side" && (
@@ -1051,7 +1014,7 @@ export function RouteView({
                 {sideTasks.length > 0 ? (
                   sideTasks.map(renderTaskCard)
                 ) : (
-                  <p className="text-sm text-slate-400">本章暂无已收录支线任务。</p>
+                  <p className="text-sm text-slate-400">没有符合条件的支线任务。</p>
                 )}
               </div>
             )}
@@ -1062,7 +1025,7 @@ export function RouteView({
                   chapterPoints.map(renderCollectibleRow)
                 ) : (
                   <p className="text-sm text-slate-400">
-                    本章没有符合当前显示设置的收集记录，可在收集页调整显示类别。
+                    没有符合条件的收集记录，可调整搜索词或显示类别。
                   </p>
                 )}
               </div>
@@ -1070,6 +1033,7 @@ export function RouteView({
 
             {gtaTopic === "limited" && (
               <div className="space-y-4">
+                {limitedCount === 0 && <p className="text-sm text-slate-400">没有符合条件的易错过或不可逆条目。</p>}
                 {irreversibleTasks.length > 0 && (
                   <div className="space-y-2">
                     <h4 className="flex items-center gap-1.5 text-xs font-semibold text-rose-200">
@@ -1105,7 +1069,10 @@ export function RouteView({
                                 className="mt-0.5"
                               />
                               <div>
-                                <div className="text-sm font-semibold text-white">{egg.title}</div>
+                                <div className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-white">
+                                  {egg.title}
+                                  <ImpactBadges impact={getLinkedImpact(bundle, egg.key)} />
+                                </div>
                                 <div className="text-xs text-slate-300">奖励：{egg.reward}</div>
                                 <div className="text-xs text-amber-200/90">截止：{egg.deadline}</div>
                               </div>

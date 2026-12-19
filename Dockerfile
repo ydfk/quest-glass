@@ -15,7 +15,7 @@ FROM golang:1.25-alpine AS backend-builder
 
 ARG GOPROXY=https://proxy.golang.org,direct
 ARG APK_MIRROR=dl-cdn.alpinelinux.org
-ARG APP_VERSION=v1.2.1
+ARG APP_VERSION=v1.3.0
 ENV GOPROXY=$GOPROXY
 
 WORKDIR /app/backend

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ExternalLink, EyeOff, SlidersHorizontal } from "lucide-react";
+import { Check, ExternalLink, EyeOff, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,10 @@ import {
   getCollectibleTypeMeta,
   type SpoilerContext,
 } from "@/features/rule-engine/spoiler";
+import { matchesPoint, matchesQuery } from "@/features/rule-engine/guide-search";
+import { getLinkedImpact } from "@/features/rule-engine/linked-impact";
+import { GuideSearch } from "./guide-search";
+import { ImpactBadges } from "./impact-badges";
 
 interface CollectionsViewProps {
   bundle: GameBundle;
@@ -23,19 +27,111 @@ interface CollectionsViewProps {
   onJumpToArea: (areaKey: string) => void;
 }
 
-export function CollectionsView({
+export function CollectionsView(props: CollectionsViewProps) {
+  const [manual, setManual] = useState(false);
+  const manualGoals = props.bundle.categories.filter((c) => c.mode === "manual_counter");
+
+  if (!manualGoals.length) return <CollectionPoints {...props} />;
+
+  return (
+    <div className="space-y-4">
+      <div className="glass-subtle inline-flex rounded-2xl p-1" role="group" aria-label="收集视图">
+        {["收集点位", "100% 手动计数"].map((label, index) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={manual === (index === 1)}
+            onClick={() => setManual(index === 1)}
+            className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-300 hover:text-white aria-pressed:bg-[var(--qg-primary)] aria-pressed:text-[var(--qg-accent-fg)]"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {manual ? (
+        <ManualCounters {...props} manualGoals={manualGoals} />
+      ) : (
+        <CollectionPoints {...props} />
+      )}
+    </div>
+  );
+}
+
+function ManualCounters({
   bundle,
   progress,
+  manualGoals,
+  onUpdateManualCount,
+}: Pick<CollectionsViewProps, "bundle" | "progress" | "onUpdateManualCount"> & {
+  manualGoals: GameBundle["categories"];
+}) {
+  const [query, setQuery] = useState("");
+  const goals = manualGoals.filter((goal) => matchesQuery(query, goal.title));
+  return (
+    <section className="glass-panel space-y-3 rounded-3xl p-5 sm:p-6">
+      <div>
+        <h3 className="text-base font-bold text-white">游戏 100% 完成度手动计数</h3>
+        <p className="text-xs text-slate-400">对照游戏内统计面板填写当前完成数量（展示 100% 所需目标 / 全收集上限）</p>
+      </div>
+      <GuideSearch query={query} onChange={setQuery} placeholder="搜索计数目标" />
+      {!goals.length && <p className="text-sm text-slate-400">没有匹配的计数目标。</p>}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {goals.map((goal) => {
+          const rawKey = goal.key.startsWith("goal:") ? goal.key.slice(5) : goal.key;
+          const val = progress.manualCounts[rawKey] ?? 0;
+          const autoLinked = Object.values(bundle.game.ruleMeta?.categoryGoalLinks || {}).some(
+            (link) => link.categoryKey === goal.key
+          );
+          return (
+            <div key={goal.key} className="glass-card flex items-center justify-between gap-3 rounded-2xl p-3.5">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-white">
+                  <span>{goal.title}</span>
+                  {autoLinked && (
+                    <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                      勾选点位自动计数
+                    </span>
+                  )}
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  100% 所需 {goal.targetCount} / 总计 {goal.maxCount}
+                </div>
+              </div>
+              <Input
+                aria-label={goal.title}
+                type="number"
+                min={0}
+                max={goal.maxCount || 9999}
+                value={val}
+                onChange={(e) => {
+                  const num = Math.min(
+                    goal.maxCount || 9999,
+                    Math.max(0, Math.trunc(Number(e.target.value) || 0))
+                  );
+                  onUpdateManualCount(rawKey, num);
+                }}
+                className="glass-input h-9 w-20 shrink-0 text-right font-mono text-sm"
+              />
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function CollectionPoints({
+  bundle,
   evaluator,
   spoilerCtx,
   onToggleSpoilerFree,
   onToggleCollectible,
-  onUpdateManualCount,
   onUpdateVisibleCategories,
   onJumpToArea,
 }: CollectionsViewProps) {
+  const [query, setQuery] = useState("");
   const [selectedArea, setSelectedArea] = useState("all");
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [showPrefs, setShowPrefs] = useState(false);
 
   const pointCategories = useMemo(
@@ -43,15 +139,15 @@ export function CollectionsView({
     [bundle.categories]
   );
 
-  const manualGoals = useMemo(
-    () => bundle.categories.filter((c) => c.mode === "manual_counter"),
-    [bundle.categories]
-  );
-
   const visiblePointCategories = useMemo(
     () => pointCategories.filter((c) => evaluator.categoryVisible(c.key)),
     [pointCategories, evaluator]
   );
+
+  const selectedCategory = visiblePointCategories.some((c) => c.key === categoryFilter)
+    ? categoryFilter
+    : "all";
+  const showPoints = Boolean(query.trim()) || selectedArea !== "all" || selectedCategory !== "all";
 
   const overallStats = useMemo(() => {
     let done = 0;
@@ -63,20 +159,27 @@ export function CollectionsView({
     return { done, total };
   }, [visiblePointCategories, evaluator]);
 
+  const selectableAreas = useMemo(
+    () => bundle.areas.filter((area) => !spoilerCtx.enabled || evaluator.areaVisible(area)),
+    [bundle.areas, evaluator, spoilerCtx.enabled]
+  );
+
   const { filteredPoints, spoilerHiddenCount } = useMemo(() => {
     let hidden = 0;
+    const areaKeys = new Set(selectableAreas.map((area) => area.key));
     const list = bundle.collectibles.filter((c) => {
       if (!evaluator.categoryVisible(c.categoryKey)) return false;
+      if (evaluator.isOcarina && spoilerCtx.enabled && c.areaKey && !areaKeys.has(c.areaKey)) return false;
       if (spoilerCtx.isChapterSpoilerLocked(c.chapterKey)) {
         hidden++;
         return false;
       }
       if (selectedArea !== "all" && c.areaKey !== selectedArea) return false;
       if (selectedCategory !== "all" && c.categoryKey !== selectedCategory) return false;
-      return true;
+      return matchesPoint(bundle, c, query);
     });
     return { filteredPoints: list, spoilerHiddenCount: hidden };
-  }, [bundle.collectibles, evaluator, spoilerCtx, selectedArea, selectedCategory]);
+  }, [bundle, evaluator, spoilerCtx, selectedArea, selectedCategory, selectableAreas, query]);
 
   const areaSummaries = useMemo(() => {
     const visibleAreas: Array<{
@@ -182,7 +285,10 @@ export function CollectionsView({
                       onCheckedChange={(v) => {
                         const current = new Set(visiblePointCategories.map((c) => c.key));
                         if (v) current.add(cat.key);
-                        else current.delete(cat.key);
+                        else {
+                          current.delete(cat.key);
+                          if (cat.key === selectedCategory) setCategoryFilter("all");
+                        }
                         onUpdateVisibleCategories([...current]);
                       }}
                     />
@@ -195,7 +301,7 @@ export function CollectionsView({
         )}
 
         {/* 类别汇总徽章条（点击可直接按类别筛选下方点位） */}
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {visiblePointCategories.map((cat) => {
             const done = evaluator.collectedCount(cat.key);
             const total = evaluator.getCategoryTotal(cat);
@@ -204,13 +310,19 @@ export function CollectionsView({
               <button
                 key={cat.key}
                 type="button"
-                onClick={() => setSelectedCategory(active ? "all" : cat.key)}
-                className={`glass-subtle flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left text-xs transition ${
-                  active ? "border-sky-400/50 bg-sky-500/15" : "border-transparent hover:border-white/20"
+                aria-pressed={active}
+                onClick={() => setCategoryFilter(active ? "all" : cat.key)}
+                className={`flex flex-col items-start justify-between gap-1 rounded-2xl border px-3 py-2.5 text-left text-xs transition sm:flex-row sm:items-center ${
+                  active
+                    ? "border-transparent bg-[var(--qg-primary)] font-bold text-[var(--qg-accent-fg)]"
+                    : "glass-subtle text-slate-200 hover:brightness-125"
                 }`}
               >
-                <span className="text-slate-200">{cat.title}</span>
-                <span className="font-mono font-semibold text-white">
+                <span className="flex items-center gap-1.5">
+                  {active && <Check className="size-4" />}
+                  {cat.title}
+                </span>
+                <span className="font-mono font-semibold">
                   {done} / {total}
                 </span>
               </button>
@@ -219,77 +331,33 @@ export function CollectionsView({
         </div>
       </section>
 
-      {/* 游戏 100% 完成度手动计数面板（如 GTA6 特技/载具/收藏卡） */}
-      {manualGoals.length > 0 && (
-        <section className="glass-panel space-y-3 rounded-3xl p-5 sm:p-6">
-          <div>
-            <h3 className="text-base font-bold text-white">游戏 100% 完成度手动计数</h3>
-            <p className="text-xs text-slate-400">对照游戏内统计面板填写当前完成数量（展示 100% 所需目标 / 全收集上限）</p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {manualGoals.map((goal) => {
-              const rawKey = goal.key.startsWith("goal:") ? goal.key.slice(5) : goal.key;
-              const val = progress.manualCounts[rawKey] ?? 0;
-              const autoLinked = Object.values(bundle.game.ruleMeta?.categoryGoalLinks || {}).some(
-                (link) => link.categoryKey === goal.key
-              );
-              return (
-                <div key={goal.key} className="glass-card flex items-center justify-between gap-3 rounded-2xl p-3.5">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 truncate text-sm font-medium text-white">
-                      <span className="truncate">{goal.title}</span>
-                      {autoLinked && (
-                        <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
-                          勾选点位自动计数
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-[11px] text-slate-400">
-                      100% 所需 {goal.targetCount} / 总计 {goal.maxCount}
-                    </div>
-                  </div>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={goal.maxCount || 9999}
-                    value={val}
-                    onChange={(e) => {
-                      const num = Math.min(
-                        goal.maxCount || 9999,
-                        Math.max(0, Math.trunc(Number(e.target.value) || 0))
-                      );
-                      onUpdateManualCount(rawKey, num);
-                    }}
-                    className="glass-input h-8 w-20 text-right font-mono text-sm"
-                  />
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
       {/* 地区进度与可收集点筛选 */}
       <section className="glass-panel space-y-4 rounded-3xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-bold text-white">按地区与类别检索点位</h3>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex min-w-0 flex-wrap gap-2">
             <select
+              aria-label="筛选地区"
               value={selectedArea}
               onChange={(e) => setSelectedArea(e.target.value)}
-              className="glass-input h-9 rounded-xl px-3 text-xs"
+              className="glass-input h-9 max-w-full rounded-xl px-3 text-xs"
             >
               <option value="all">全部地区</option>
-              {bundle.areas.map((a) => (
+              {selectableAreas.map((a) => (
                 <option key={a.key} value={a.key}>
                   {a.title}
                 </option>
               ))}
             </select>
             <select
+              aria-label="筛选类别"
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="glass-input h-9 rounded-xl px-3 text-xs"
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className={`h-9 max-w-full rounded-xl px-3 text-xs ${
+                selectedCategory === "all"
+                  ? "glass-input"
+                  : "bg-[var(--qg-primary)] font-semibold text-[var(--qg-accent-fg)]"
+              }`}
             >
               <option value="all">全部类别</option>
               {visiblePointCategories.map((c) => (
@@ -301,8 +369,26 @@ export function CollectionsView({
           </div>
         </div>
 
+        <GuideSearch query={query} onChange={setQuery} placeholder="搜索点位、地区、类别、章节或位置提示" />
+        {showPoints && (
+          <div className="flex items-center justify-between text-xs text-slate-300">
+            <span role="status">找到 {filteredPoints.length} 个点位</span>
+            <button
+              type="button"
+              className="text-[var(--qg-primary)] hover:underline"
+              onClick={() => {
+                setQuery("");
+                setSelectedArea("all");
+                setCategoryFilter("all");
+              }}
+            >
+              清除筛选
+            </button>
+          </div>
+        )}
+
         {/* 地区总览速查 */}
-        {selectedArea === "all" && selectedCategory === "all" && (
+        {!showPoints && (
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {areaSummaries.visibleAreas.map(({ area, done, total, ready, revisit }) => (
               <button
@@ -348,7 +434,7 @@ export function CollectionsView({
         )}
 
         {/* 具体点位清单 */}
-        {(selectedArea !== "all" || selectedCategory !== "all") && (
+        {showPoints && (
           <div className="space-y-2">
             {filteredPoints.length === 0 ? (
               <p className="text-sm text-slate-400">当前筛选条件下暂无已收录点位。</p>
@@ -377,6 +463,7 @@ export function CollectionsView({
                           <span className={`text-sm font-medium ${done ? "line-through text-slate-400" : "text-white"}`}>
                             {entry.title || cat?.title || entry.key}
                           </span>
+                          <ImpactBadges impact={getLinkedImpact(bundle, entry.key)} />
                           {chapter && (
                             <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-sky-200">
                               {chapter.title}

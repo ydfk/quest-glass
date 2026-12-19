@@ -15,6 +15,7 @@ import {
   resolveLinkedProgressItem,
   type LinkedProgressItem,
 } from "@/features/rule-engine/spoiler";
+import { LinkedBadges } from "./impact-badges";
 
 export interface GuideDetailData {
   title: string;
@@ -162,11 +163,7 @@ export function GuideDetailDialog({
                     />
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${item.badgeClass}`}
-                        >
-                          {item.typeLabel}
-                        </span>
+                        <LinkedBadges item={item} />
                         <span
                           className={`text-xs font-medium ${
                             item.checked ? "line-through text-slate-400" : "text-white"

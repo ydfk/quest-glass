@@ -1,5 +1,6 @@
 import type { CollectibleItem, GameBundle, TaskItem } from "@/types/game";
 import type { GameProgressState } from "@/features/progress/types";
+import { getLinkedImpact } from "./linked-impact";
 
 export interface CollectibleTypeMeta {
   label: string;
@@ -43,10 +44,10 @@ export function getCollectibleTypeMeta(
 
 export interface LinkedProgressItem {
   key: string;
+  impact: ReturnType<typeof getLinkedImpact>;
   kind: "collectible" | "egg" | "task";
   title: string;
   typeLabel: string;
-  badgeClass: string;
   hint?: string;
   checked: boolean;
   collectible?: CollectibleItem;
@@ -73,10 +74,10 @@ export function resolveLinkedProgressItem(
     const locationPrefix = area ? `[${area.title}] ` : "";
     return {
       key: col.key,
+      impact: getLinkedImpact(bundle, key),
       kind: "collectible",
       title: col.title || typeMeta.label,
       typeLabel: typeMeta.label,
-      badgeClass: typeMeta.badgeClass,
       hint: col.hint ? `${locationPrefix}${col.hint}` : area ? `地区：${area.title}` : undefined,
       checked,
       collectible: col,
@@ -90,10 +91,10 @@ export function resolveLinkedProgressItem(
       progress.checkedEggs[pKey] === true || progress.checkedCollectibles[pKey] === true;
     return {
       key: pKey,
+      impact: getLinkedImpact(bundle, key),
       kind: "egg",
       title: egg.title,
       typeLabel: egg.status === "limited" ? "限时彩蛋" : "彩蛋任务",
-      badgeClass: "bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/30",
       hint: egg.reward ? `奖励：${egg.reward}${egg.deadline ? `；时机：${egg.deadline}` : ""}` : egg.deadline,
       checked,
       eggProgressKey: pKey,
@@ -105,10 +106,10 @@ export function resolveLinkedProgressItem(
     const checked = progress.checkedTasks[task.key] === true;
     return {
       key: task.key,
+      impact: getLinkedImpact(bundle, key),
       kind: "task",
       title: task.title,
       typeLabel: task.isMissable ? "易错过支线" : task.taskType === "stranger" ? "陌生人线" : "关联任务",
-      badgeClass: "bg-amber-500/20 text-amber-200 border border-amber-400/30",
       hint: task.hint || task.introduction,
       checked,
       task,
